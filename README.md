@@ -4,49 +4,52 @@
 
 ## 当前进度
 
-- **当前阶段**：`Phase 0：设备探测`
-- **已完成**：
-  - 当前云端开发环境（`devbox`）实机探测（注：非松果 CAM 实体设备）
-  - Google Drive `PawSense AI/docs/` 全部 4 个硬件模块资料核查（文档已核实，待上电实测）
-  - 编写无外部依赖的只读探测脚本 [`scripts/probe_cam.py`](scripts/probe_cam.py) 及单元测试 [`tests/test_probe_cam.py`](tests/test_probe_cam.py)
-  - 输出探测报告 [`hardware_probe.md`](hardware_probe.md)
-- **待人工实测 / 确认**：
-  - 在松果 CAM 上运行探测脚本并补充临时支架多机位视角测试
-  - 万用表核实 `JH-2009` 电平与触发极性、`TW210-D150` 5V→3.3V 转换及预热
-  - `HLK-LD2410S` 首次串口固件版本/门限编码核对及猫咪场景实测
-  - 确认 MiniCPM API 能力、HA 净化器实体 ID 与 ESP32-C3 开发框架偏好
+- **Phase 0：设备探测** — **已提交（`db92881`）**
+  - 完成云端开发环境探测与 Google Drive 全部 4 个硬件模块资料核查
+  - 提供无外部依赖的只读探测脚本 [`scripts/probe_cam.py`](scripts/probe_cam.py) 与报告 [`hardware_probe.md`](hardware_probe.md)
+  - 待人工补测：在松果 CAM 上运行探测脚本并完成临时支架多机位视角测试
+- **Phase 1：ESP32-C3 采集固件** — **主机测试与云端交叉编译均已通过，待实物烧录联调**
+  - 采用 **VS Code + PlatformIO**（`framework = arduino`，实际验证版本 `espressif32@9.0.0` / `framework-arduinoespressif32@4.40000.0 (4.0.0)`）
+  - 核心解析与缓冲逻辑抽离为零 Arduino 依赖的纯 C++17 库 [`firmware/esp32c3/lib/pawsense_core/`](firmware/esp32c3/lib/pawsense_core/)，已修复 `HLK-LD2410S` 官方参考代码遇到负载字节 `0x6E`/`0xF4` 误重置的缺陷
+  - 全部 4 个 ESP32-C3 构建环境（`test_ir`、`test_mmwave`、`test_odor`、`esp32c3_supermini`）已在云端零警告通过交叉编译
+  - 提供 Phase 1 最小模拟接收服务 [`scripts/mock_telemetry_server.py`](scripts/mock_telemetry_server.py)
+  - **待人工实测**：USB 实机烧录、三传感器单测、万用表电平核验、`TW210-D150` 预热及猫咪场景测试
 
-## Phase 0 文件清单
+## 当前仓库结构
 
 ```text
 PawSense-AI/
 ├── .gitignore
 ├── README.md
 ├── hardware_probe.md
+├── firmware/esp32c3/
+│   ├── platformio.ini
+│   ├── README.md
+│   ├── include/               # config.h, secrets.example.h, 硬件模块头文件
+│   ├── src/                   # main.cpp 及各传感器/Wi-Fi/NTP/Telemetry 实现
+│   ├── lib/pawsense_core/     # 纯 C++17 协议解析、去抖、环形缓冲、JSON 序列化
+│   └── test/test_pawsense_core/
 ├── scripts/
-│   └── probe_cam.py
+│   ├── probe_cam.py
+│   └── mock_telemetry_server.py
 └── tests/
-    └── test_probe_cam.py
+    ├── test_probe_cam.py
+    └── test_firmware_core.py
 ```
 
-> 暂不创建 `app/`、`firmware/`、`config/` 等 Phase 1–6 目录；所有密钥、真实音视频、传感器日志与本地配置均已由 `.gitignore` 忽略。
+> 暂未创建 Phase 2+ 的 `app/`（FastAPI/SQLite/MiniCPM/HA）目录；所有密钥、`secrets.h`、真实音视频及采集日志均已由 `.gitignore` 忽略。
 
-## 使用方法
+## 常用命令
 
-### 1. 在松果 CAM 上执行只读硬件探测
-
-`scripts/probe_cam.py` 仅使用 Python 3 标准库，无需安装额外依赖，默认不采集 Wi-Fi SSID、IP 地址或 MAC 地址。
-
-```bash
-# 生成 Markdown 报告
-python3 scripts/probe_cam.py --format markdown --output cam_probe_local.md
-
-# 生成 JSON 报告
-python3 scripts/probe_cam.py --format json --output cam_probe_local.json
-```
-
-### 2. 运行单元测试
-
+### 1. 主机端测试（探测脚本 + C++17 核心库 + 模拟接收端）
 ```bash
 pytest -v
 ```
+
+### 2. 松果 CAM 实机探测
+```bash
+python3 scripts/probe_cam.py --format markdown --output cam_probe_local.md
+```
+
+### 3. ESP32-C3 固件烧录与单测
+详见 [`firmware/esp32c3/README.md`](firmware/esp32c3/README.md)。

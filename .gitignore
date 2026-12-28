@@ -5,6 +5,8 @@
 config/config.yaml
 config/*.local.yaml
 *secrets*
+!secrets.example.h
+!firmware/esp32c3/include/secrets.example.h
 
 # Real captured media & runtime data
 data/
@@ -34,8 +36,12 @@ venv/
 .vscode/
 .idea/
 
-# Embedded build outputs
+# Embedded build outputs & local firmware secrets
 .pio/
+firmware/esp32c3/.pio/
+firmware/esp32c3/include/secrets.h
 build/
 sdkconfig
 sdkconfig.old
+*.out
+test_pawsense_core_bin
