@@ -52,7 +52,7 @@ std::vector<uint8_t> tutorial_standard_frame() {
 }
 
 void test_ir_logic() {
-  // Active-LOW (confirmed JH-2009 3-5V IO)
+  // Active-LOW mode check
   pawsense::IrLogic ir_low(0, 50);
   check(ir_low.update(1, 100), "ir_low init returns true");
   check(!ir_low.snapshot().triggered, "ir_low idle at raw=1");
@@ -78,12 +78,14 @@ void test_ir_logic() {
   check(!ir_low.snapshot().triggered, "ir_low back to idle");
   check(ir_low.snapshot().trigger_count == 1, "ir_low count unchanged on release");
 
-  // Active-HIGH mode sanity check
-  pawsense::IrLogic ir_high(1, 30);
+  // Active-HIGH mode (bench-verified JH-2009 M01 default)
+  pawsense::IrLogic ir_high;
+  check(ir_high.snapshot().active_level == 1, "ir default active_level=1");
   check(ir_high.update(0, 0), "ir_high init");
   check(!ir_high.snapshot().triggered, "ir_high idle at raw=0");
   check(!ir_high.update(1, 10), "ir_high debounce start");
-  check(ir_high.update(1, 40), "ir_high triggers at 30ms");
+  check(!ir_high.update(1, 59), "ir_high holds debounce before 50ms");
+  check(ir_high.update(1, 60), "ir_high triggers at 50ms");
   check(ir_high.snapshot().triggered && ir_high.snapshot().trigger_count == 1, "ir_high triggered");
 }
 
@@ -369,10 +371,10 @@ void test_runtime_config_and_cli() {
 }
 
 void dump_sample_json() {
-  // Sample 1: NTP-synced minimal mmWave, triggered IR Active-LOW, odor active upload
+  // Sample 1: NTP-synced minimal mmWave, triggered IR Active-HIGH, odor active upload
   pawsense::TelemetryRecord r1;
   r1.device_id = "esp32c3_01";
-  r1.firmware_version = "0.1.1-phase1";
+  r1.firmware_version = "0.1.2-phase1";
   r1.seq = 1;
   r1.ntp_synced = true;
   r1.timestamp_utc = "2026-12-28T01:30:00.123Z";
@@ -386,8 +388,8 @@ void dump_sample_json() {
   r1.ir_ok = true;
   r1.ir_last_update_ms = 12340;
   r1.ir.initialized = true;
-  r1.ir.active_level = 0;
-  r1.ir.raw_level = 0;
+  r1.ir.active_level = 1;
+  r1.ir.raw_level = 1;
   r1.ir.state = 1;
   r1.ir.triggered = true;
   r1.ir.trigger_count = 2;

@@ -6,16 +6,16 @@
 // ---------------------------------------------------------------------------
 // Identity & versioning
 // ---------------------------------------------------------------------------
-#define PAWSENSE_FIRMWARE_VERSION "0.1.1-phase1"
+#define PAWSENSE_FIRMWARE_VERSION "0.1.2-phase1"
 #define PAWSENSE_DEVICE_ID "esp32c3_01"
 
 // ---------------------------------------------------------------------------
 // Pin assignments — draft from hardware_probe.md Section 3.6
 // Avoid strapping/onboard pins GPIO2, GPIO8 (LED), GPIO9 (BOOT) and USB GPIO18/19.
 // ---------------------------------------------------------------------------
-// JH-2009 (confirmed 3-5V IO version, power from 3.3V ONLY, Active-LOW)
+// JH-2009 (bench-verified 2026-12-28: 3-5V IO, power from 3.3V ONLY, Active-HIGH in M01)
 constexpr int8_t PIN_IR_OUT = 3;
-constexpr uint8_t IR_ACTIVE_LEVEL = 0;  // 0 = Active-LOW (感应输出低电平)
+constexpr uint8_t IR_ACTIVE_LEVEL = 1;  // 1 = Active-HIGH (实测 M01 空旷=0, 靠近=1)
 constexpr uint32_t IR_DEBOUNCE_MS = 50;
 
 // HLK-LD2410S (3.3V power, 0-3.3V TTL UART1 direct connection)

@@ -1,0 +1,1206 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PawSense AI 精确引脚接线图</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --background: #ffffff;
+      --foreground: #0f172a;
+      --card: #f8fafc;
+      --border: #e2e8f0;
+      --muted-foreground: #475569;
+      --primary: #2563eb;
+      --primary-foreground: #ffffff;
+      --warning: #b45309;
+      --error: #dc2626;
+      --code-foreground: #0f172a;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        color-scheme: dark;
+        --background: #0b1120;
+        --foreground: #e2e8f0;
+        --card: #111827;
+        --border: #334155;
+        --muted-foreground: #94a3b8;
+        --primary: #3b82f6;
+        --primary-foreground: #ffffff;
+        --warning: #f59e0b;
+        --error: #f87171;
+        --code-foreground: #e2e8f0;
+      }
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      padding: 16px;
+      background-color: var(--background);
+      color: var(--foreground);
+      font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+      font-size: 14px;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    @media (min-width: 640px) {
+      body {
+        padding: 24px;
+      }
+    }
+
+    .container {
+      max-width: 1280px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    /* Typography & inline code */
+    h1, h2, p {
+      margin: 0;
+    }
+
+    code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+      font-size: 0.92em;
+      color: var(--code-foreground);
+    }
+
+    .code-chip {
+      padding: 2px 6px;
+      border-radius: 5px;
+      background-color: var(--card);
+      border: 1px solid var(--border);
+    }
+
+    .font-mono {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+    }
+
+    .font-semibold {
+      font-weight: 600;
+    }
+
+    .font-medium {
+      font-weight: 500;
+    }
+
+    .text-muted {
+      color: var(--muted-foreground);
+    }
+
+    .text-primary {
+      color: var(--primary);
+    }
+
+    .text-warning {
+      color: var(--warning);
+    }
+
+    .text-error {
+      color: var(--error);
+    }
+
+    .text-xs {
+      font-size: 12px;
+    }
+
+    .text-sm {
+      font-size: 14px;
+    }
+
+    /* Header */
+    .page-header {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      padding-bottom: 16px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    @media (min-width: 640px) {
+      .page-header {
+        flex-direction: row;
+        align-items: flex-end;
+        justify-content: space-between;
+      }
+    }
+
+    .page-title {
+      font-size: 20px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    @media (min-width: 640px) {
+      .page-title {
+        font-size: 24px;
+      }
+    }
+
+    .page-subtitle {
+      font-size: 14px;
+      color: var(--muted-foreground);
+      margin-top: 4px;
+    }
+
+    .pill-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      font-size: 12px;
+    }
+
+    .pill {
+      padding: 4px 10px;
+      border-radius: 9999px;
+      background-color: var(--card);
+      border: 1px solid var(--border);
+      color: var(--muted-foreground);
+    }
+
+    .pill-warning {
+      color: var(--warning);
+      font-weight: 500;
+    }
+
+    /* Warning cards grid */
+    .warnings-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+      font-size: 12px;
+    }
+
+    @media (min-width: 768px) {
+      .warnings-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    @media (min-width: 1024px) {
+      .warnings-grid {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+      }
+    }
+
+    .warn-card {
+      padding: 12px;
+      border-radius: 10px;
+      background-color: var(--card);
+      border: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .warn-card-error {
+      border-color: var(--error);
+    }
+
+    .warn-card-warning {
+      border-color: var(--warning);
+    }
+
+    .warn-card-primary {
+      border-color: var(--primary);
+    }
+
+    .warn-title {
+      font-weight: 600;
+      color: var(--foreground);
+    }
+
+    .warn-body {
+      color: var(--muted-foreground);
+      line-height: 1.6;
+    }
+
+    .warn-body strong {
+      color: var(--foreground);
+    }
+
+    /* Cards & Controls bar */
+    .card {
+      border-radius: 12px;
+      background-color: var(--card);
+      border: 1px solid var(--border);
+      overflow: hidden;
+    }
+
+    .controls-bar {
+      padding: 12px;
+      border-radius: 12px;
+      background-color: var(--card);
+      border: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    @media (min-width: 1024px) {
+      .controls-bar {
+        flex-direction: row;
+        align-items: center;
+        justify-content: space-between;
+      }
+    }
+
+    .btn-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      overflow-x: auto;
+      white-space: nowrap;
+      padding-bottom: 2px;
+      font-size: 12px;
+    }
+
+    .ctrl-btn {
+      appearance: none;
+      font-family: inherit;
+      font-size: 12px;
+      padding: 6px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background-color: var(--background);
+      color: var(--foreground);
+      cursor: pointer;
+      transition: opacity 0.15s ease, background-color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .ctrl-btn:hover {
+      opacity: 0.85;
+    }
+
+    .tab-active {
+      background-color: var(--primary);
+      color: var(--primary-foreground);
+      border-color: var(--primary);
+    }
+
+    /* SVG section */
+    .card-header {
+      padding: 10px 16px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 12px;
+    }
+
+    .table-header {
+      padding: 12px 16px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .section-title {
+      font-size: 14px;
+      font-weight: 600;
+    }
+
+    @media (min-width: 640px) {
+      .section-title {
+        font-size: 16px;
+      }
+    }
+
+    .legend {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .legend-swatch {
+      display: inline-block;
+      width: 12px;
+      height: 4px;
+      border-radius: 2px;
+    }
+
+    .scroll-x {
+      overflow-x: auto;
+    }
+
+    .svg-wrap {
+      padding: 12px;
+    }
+
+    #wiring-svg {
+      width: 100%;
+      min-width: 960px;
+      height: auto;
+      display: block;
+      user-select: none;
+    }
+
+    .wire-group {
+      transition: opacity 0.2s ease, stroke-width 0.2s ease;
+      cursor: pointer;
+    }
+
+    .wire-dim {
+      opacity: 0.14;
+    }
+
+    .wire-active {
+      opacity: 1;
+    }
+
+    svg text {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+    }
+
+    .svg-label-sans {
+      font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+    }
+
+    /* Pin-to-pin table */
+    table {
+      width: 100%;
+      min-width: 700px;
+      border-collapse: collapse;
+      text-align: left;
+      font-size: 12px;
+    }
+
+    @media (min-width: 640px) {
+      table {
+        font-size: 14px;
+      }
+    }
+
+    thead tr {
+      border-bottom: 1px solid var(--border);
+      color: var(--muted-foreground);
+      font-size: 12px;
+    }
+
+    tbody tr {
+      border-top: 1px solid var(--border);
+    }
+
+    tbody tr:first-child {
+      border-top: none;
+    }
+
+    th, td {
+      padding: 10px 12px;
+      vertical-align: top;
+    }
+
+    th:first-child, td:first-child {
+      padding-left: 16px;
+    }
+
+    th:last-child, td:last-child {
+      padding-right: 16px;
+    }
+
+    th {
+      font-weight: 500;
+    }
+
+    .pin-row {
+      cursor: pointer;
+      transition: background-color 0.15s ease;
+    }
+
+    .pin-row:hover {
+      background-color: color-mix(in srgb, var(--foreground) 4%, transparent);
+    }
+
+    .row-selected {
+      background-color: color-mix(in srgb, var(--primary) 14%, transparent);
+    }
+
+    /* Safety checklist */
+    .checklist-card {
+      padding: 16px;
+      border-radius: 12px;
+      background-color: var(--card);
+      border: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .checklist-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .checklist-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+      font-size: 12px;
+    }
+
+    @media (min-width: 640px) {
+      .checklist-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        font-size: 14px;
+      }
+
+      .span-2 {
+        grid-column: span 2 / span 2;
+      }
+    }
+
+    .check-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      cursor: pointer;
+    }
+
+    .safety-chk {
+      margin-top: 3px;
+      width: 15px;
+      height: 15px;
+      accent-color: var(--primary);
+      flex-shrink: 0;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+
+    <!-- Header -->
+    <header class="page-header">
+      <div>
+        <h1 class="page-title">PawSense AI 精确引脚接线图</h1>
+        <p class="page-subtitle">
+          对应固件 <code class="code-chip">firmware/esp32c3/include/config.h</code>（<code>v0.1.2-phase1</code>）及厂商原理图 / 手册（离线独立版，无需联网或 CDN）
+        </p>
+      </div>
+      <div class="pill-row">
+        <span class="pill">主控：ESP32-C3 黑 SuperMini (ESP32C3FN4)</span>
+        <span class="pill">电平模块：欣薇×Zave 2路 (15×12.5mm)</span>
+        <span class="pill pill-warning">GPIO 仅耐受 3.3V</span>
+      </div>
+    </header>
+
+    <!-- Orientation & Critical Warnings Banner -->
+    <div class="warnings-grid">
+      <div class="warn-card">
+        <div class="warn-title">1. 开发板正反视角提醒</div>
+        <p class="warn-body">
+          图中 ESP32-C3 采用<strong>背面丝印面视角，USB-C 口朝上</strong>（与官方 <code>引脚图.jpg</code> 一致）。若从正面（芯片/按钮面）观察，左右两排会镜像对调——<strong>插线前务必核对 PCB 丝印</strong>。
+        </p>
+      </div>
+      <div class="warn-card warn-card-error">
+        <div class="warn-title text-error">2. TW210-D150 高危红线</div>
+        <p class="warn-body">
+          工作电压 <strong>5V（无反接保护，接反即烧）</strong>；<code>A (TX)</code> 为 <strong>5V 电平，严禁直连 GPIO5</strong>，必须经电平转换降至 ~3.3V。禁用硅胶/玻璃胶固定。
+        </p>
+      </div>
+      <div class="warn-card warn-card-warning">
+        <div class="warn-title text-warning">3. JH-2009 与 HLK-LD2410S 供电</div>
+        <p class="warn-body">
+          两者均接 <strong>3.3V（切勿接 5V）</strong>。JH-2009 已实测为 3–5V IO 型 Active-HIGH；LD2410S 请插正面 <strong>J2 排针（5Pin）</strong>，勿误接背面 J1 SWD 口。
+        </p>
+      </div>
+      <div class="warn-card warn-card-primary">
+        <div class="warn-title text-primary">4. 实选 2 路电平转换模块避坑</div>
+        <p class="warn-body">
+          必须同时接 <code>HV=5V</code>、<code>LV=3.3V</code>、<code>GND</code> 共地（详情页“自带 3.3V LDO / 指示灯 / 防反接”系卖家误贴，本板<strong>无 LDO 无防反接</strong>；排针未焊需先焊接）。走 <code>Chan1 TXO↔TXI</code>（MOS 双向，满幅 3.3V），<strong>勿用 <code>RXI→RXO</code></strong>（PCB 实为 10k+10k 分压仅 ~2.5V，逼近 ESP32-C3 2.475V 阈值）；波特率 9600 ≤ 28800 bps 满足。
+        </p>
+      </div>
+    </div>
+
+    <!-- Controls Bar -->
+    <div class="controls-bar">
+      <div class="btn-group">
+        <span class="text-muted">筛选连线：</span>
+        <button data-filter="all" class="ctrl-btn filter-btn tab-active">全部连线</button>
+        <button data-filter="power" class="ctrl-btn filter-btn">供电与共地</button>
+        <button data-filter="ir" class="ctrl-btn filter-btn">JH-2009 红外</button>
+        <button data-filter="mmwave" class="ctrl-btn filter-btn">HLK-LD2410S 毫米波</button>
+        <button data-filter="odor" class="ctrl-btn filter-btn">TW210-D150 异味</button>
+      </div>
+      <div class="btn-group">
+        <span class="text-muted">TW210 降压方案：</span>
+        <button data-shifter="module" class="ctrl-btn shifter-btn tab-active">方案 A：实选 2 路电平模块 (推荐 TXO↔TXI)</button>
+        <button data-shifter="divider" class="ctrl-btn shifter-btn">方案 B：备用电阻分压 (1k+2k)</button>
+      </div>
+    </div>
+
+    <!-- Main Interactive SVG Diagram -->
+    <div class="card">
+      <div class="card-header">
+        <span id="wire-hint" class="text-muted">提示：默认展示实选 2 路电平转换模块接法（Chan1 TXO→TXI）；点击任意连线或表格行可高亮对应引脚。</span>
+        <div class="legend">
+          <span class="legend-item"><span class="legend-swatch" style="background:#ef4444"></span>5V</span>
+          <span class="legend-item"><span class="legend-swatch" style="background:#f59e0b"></span>3.3V</span>
+          <span class="legend-item"><span class="legend-swatch" style="background:#64748b"></span>GND</span>
+          <span class="legend-item"><span class="legend-swatch" style="background:#eab308"></span>IR</span>
+          <span class="legend-item"><span class="legend-swatch" style="background:#3b82f6"></span>UART1 TX/RX</span>
+          <span class="legend-item"><span class="legend-swatch" style="background:#a855f7"></span>OT2(可选)</span>
+          <span class="legend-item"><span class="legend-swatch" style="background:#10b981"></span>UART0 异味</span>
+        </div>
+      </div>
+
+      <div class="scroll-x svg-wrap">
+        <svg id="wiring-svg" viewBox="0 0 1080 644" role="img" aria-label="PawSense AI ESP32-C3 与 2 路电平转换模块精确引脚接线图">
+          <defs>
+            <marker id="arrow-blue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="#3b82f6" />
+            </marker>
+            <marker id="arrow-green" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="#10b981" />
+            </marker>
+            <marker id="arrow-yellow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="#eab308" />
+            </marker>
+          </defs>
+
+          <!-- Subtle background note -->
+          <text x="20" y="24" font-size="12" fill="var(--muted-foreground)" class="svg-label-sans">● 表示电气连接节点 · 十字交叉无圆点表示互不相连</text>
+
+          <!-- ================= WIRES ================= -->
+
+          <!-- POWER: 5V (VBUS -> top rail -> TW210 5V & Shifter HV) -->
+          <g class="wire-group" data-group="power" data-wire="pwr-5v" data-note="5V (VBUS) → TW210-D150 5V 及电平模块 HV：直接从 USB VBUS 取电（TW210 ≤70mA），不占用 ME6211C33 3.3V LDO 额度。两模块均无反接保护，严禁接反！">
+            <path d="M 340 146 L 322 146 L 322 42 L 876 42 L 876 194 L 892 194" fill="none" stroke="#ef4444" stroke-width="3" stroke-linejoin="round" />
+            <text x="598" y="34" font-size="12" fill="#ef4444" font-weight="700" text-anchor="middle" class="svg-label-sans">5V (VBUS) 电源线（仅供给 TW210-D150 与电平模块 HV，切勿接 3.3V 脚！）</text>
+            <!-- Extra tap to 2-ch module HV when Mode A active -->
+            <g id="wire-shifter-hv">
+              <path d="M 876 182 L 830 182" fill="none" stroke="#ef4444" stroke-width="2.6" />
+              <circle cx="876" cy="182" r="4" fill="#ef4444" />
+            </g>
+          </g>
+
+          <!-- POWER: 3.3V (ESP32 3.3 -> JH-2009 VCC & bottom rail -> LD2410S 3V3 & Shifter LV) -->
+          <g class="wire-group" data-group="power" data-wire="pwr-3v3" data-note="3.3V → JH-2009 红线、HLK-LD2410S J2-Pin1 以及电平转换模块 LV（必接！本蓝板无板载 3.3V LDO，LV 也不可对外给传感器供电）。">
+            <path d="M 340 234 L 254 234 L 254 584 L 824 584 L 824 392 L 856 392" fill="none" stroke="#f59e0b" stroke-width="3" stroke-linejoin="round" />
+            <path d="M 254 274 L 226 274" fill="none" stroke="#f59e0b" stroke-width="3" />
+            <circle cx="254" cy="274" r="4" fill="#f59e0b" />
+            <text x="520" y="576" font-size="12" fill="#f59e0b" font-weight="700" text-anchor="middle" class="svg-label-sans">3.3V 电源总线 → JH-2009 红线、LD2410S 3V3 与电平模块 LV</text>
+            <!-- Extra tap to 2-ch module LV when Mode A active -->
+            <g id="wire-shifter-lv">
+              <path d="M 634 584 L 634 182 L 654 182" fill="none" stroke="#f59e0b" stroke-width="2.6" stroke-linejoin="round" />
+              <circle cx="634" cy="584" r="4" fill="#f59e0b" />
+              <text x="646" y="346" font-size="12" fill="#f59e0b" font-weight="700" text-anchor="middle" transform="rotate(-90 646 346)">LV=3.3V</text>
+            </g>
+          </g>
+
+          <!-- POWER: GND (ESP32 G -> JH-2009 GND & bottom rail -> Shifter GND / LD2410S GND / TW210 GND) -->
+          <g class="wire-group" data-group="power" data-wire="pwr-gnd" data-note="GND 共地：ESP32-C3 与 JH-2009 黑线、HLK-LD2410S J2-Pin2、TW210-D150 GND 以及电平模块任一侧 GND（上下两颗 GND 内部连通）必须全部共地。">
+            <path d="M 340 190 L 278 190 L 278 612 L 844 612 L 844 210 L 830 210" fill="none" stroke="#64748b" stroke-width="3" stroke-linejoin="round" />
+            <path d="M 278 308 L 226 308" fill="none" stroke="#64748b" stroke-width="3" />
+            <circle cx="278" cy="308" r="4" fill="#64748b" />
+            <path d="M 844 426 L 856 426" fill="none" stroke="#64748b" stroke-width="3" />
+            <circle cx="844" cy="426" r="4" fill="#64748b" />
+            <path d="M 844 228 L 892 228" fill="none" stroke="#64748b" stroke-width="2.8" />
+            <circle cx="844" cy="228" r="4" fill="#64748b" />
+            <text x="530" y="632" font-size="12" fill="#64748b" font-weight="700" text-anchor="middle" class="svg-label-sans">GND 共地总线（所有模块与电平转换板 / 分压电阻必须共地）</text>
+          </g>
+
+          <!-- IR SIGNAL: JH-2009 Pin3 yellow OUT -> ESP32 GPIO3 -->
+          <g class="wire-group" data-group="ir" data-wire="ir-out" data-note="JH-2009 Pin3 黄线 (OUT) → ESP32-C3 GPIO3：已实测 M01 为 Active-HIGH（空闲 0V，感应输出 ≈3.3V），固件设为 INPUT，IR_ACTIVE_LEVEL=1。">
+            <path d="M 226 342 L 304 342 L 304 322 L 340 322" fill="none" stroke="#eab308" stroke-width="3" stroke-linejoin="round" marker-end="url(#arrow-yellow)" />
+            <text x="292" y="362" font-size="12" fill="#eab308" font-weight="700" text-anchor="middle">OUT→GPIO3</text>
+          </g>
+
+          <!-- MMWAVE: LD2410S J2-Pin3 OT1(TX) -> ESP32 GPIO7 (UART1 RX) -->
+          <g class="wire-group" data-group="mmwave" data-wire="mmw-tx" data-note="HLK-LD2410S J2-Pin3 (OT1 / UART_TX) → ESP32-C3 GPIO7 (UART1 RX)：TX/RX 交叉连接，0–3.3V TTL 直连，115200 8N1。">
+            <path d="M 856 460 L 594 460 L 594 234 L 546 234" fill="none" stroke="#3b82f6" stroke-width="3" stroke-linejoin="round" marker-end="url(#arrow-blue)" />
+            <text x="582" y="314" font-size="12" fill="#3b82f6" font-weight="700" text-anchor="middle" transform="rotate(-90 582 314)">OT1→GPIO7</text>
+          </g>
+
+          <!-- MMWAVE: ESP32 GPIO6 (UART1 TX) -> LD2410S J2-Pin4 RX -->
+          <g class="wire-group" data-group="mmwave" data-wire="mmw-rx" data-note="ESP32-C3 GPIO6 (UART1 TX) → HLK-LD2410S J2-Pin4 (RX / UART_RX)：TX/RX 交叉连接，用于下发固件查询/门限读取/模式切换命令。">
+            <path d="M 546 190 L 616 190 L 616 494 L 856 494" fill="none" stroke="#06b6d4" stroke-width="3" stroke-linejoin="round" marker-end="url(#arrow-blue)" />
+            <text x="606" y="352" font-size="12" fill="#06b6d4" font-weight="700" text-anchor="middle" transform="rotate(-90 606 352)">GPIO6→RX</text>
+          </g>
+
+          <!-- MMWAVE OPTIONAL: LD2410S J2-Pin5 OT2 -> ESP32 GPIO10 -->
+          <g class="wire-group" data-group="mmwave" data-wire="mmw-ot2" data-note="HLK-LD2410S J2-Pin5 (OT2 IO 输出) → ESP32-C3 GPIO10（可选）：高电平=有人，低电平=无人（3.3V TTL）。如不接，将 config.h 中 PIN_MMWAVE_OT2 改为 -1。">
+            <path d="M 856 528 L 572 528 L 572 366 L 546 366" fill="none" stroke="#a855f7" stroke-width="2.6" stroke-dasharray="6 4" stroke-linejoin="round" />
+            <text x="720" y="520" font-size="12" fill="#a855f7" font-weight="700" text-anchor="middle">OT2(可选)</text>
+          </g>
+
+          <!-- ODOR SIGNAL: TW210 A (TX 5V) -> Shifter -> ESP32 GPIO5 (UART0 RX) -->
+          <g class="wire-group" data-group="odor" data-wire="odor-tx" data-note="TW210-D150 A (TX, 5.0V) → 2路模块 Chan1 TXO→TXI（MOS 双向，满幅 3.3V，勿接 RXI/RXO）→ ESP32-C3 GPIO5 (UART0 RX)：9600 8N1 主动上传，严禁绕过降压直连！">
+            <path d="M 892 160 L 858 160 L 858 126 L 830 126" fill="none" stroke="#10b981" stroke-width="3" stroke-linejoin="round" />
+            <path d="M 654 126 L 580 126 L 580 146 L 546 146" fill="none" stroke="#10b981" stroke-width="3" stroke-linejoin="round" marker-end="url(#arrow-green)" />
+            <text x="858" y="116" font-size="12" fill="#10b981" font-weight="700" text-anchor="middle">5V</text>
+            <text x="602" y="118" font-size="12" fill="#10b981" font-weight="700" text-anchor="middle">3.3V</text>
+          </g>
+
+          <!-- ================= SHIFTER BLOCK: MODE A (ACTUAL 2-CH MODULE, DEFAULT) ================= -->
+          <g id="shifter-module" class="wire-group" data-group="odor" data-wire="odor-tx" data-note="实选 欣薇×Zave 2路电平转换模块（元件面朝上顺转 90°）：左侧为 LV (3.3V) 排针，右侧为 HV (5V) 排针。推荐走 Chan1 TXO↔TXI（MOS 双向满幅 3.3V）；中间两路 RXI→RXO 为 10k/10k 分压仅 ~2.5V，请勿使用。">
+            <rect x="654" y="76" width="176" height="222" rx="10" fill="var(--background)" stroke="#10b981" stroke-width="2" />
+            <rect x="654" y="76" width="176" height="32" rx="9" fill="color-mix(in srgb, #10b981 18%, var(--background))" />
+            <text x="742" y="97" font-size="12" fill="var(--foreground)" font-weight="700" text-anchor="middle" class="svg-label-sans">2路电平转换模块</text>
+
+            <!-- Row 1: y=126 Chan1 TXI <-> TXO (ACTIVE MOSFET) -->
+            <circle cx="654" cy="126" r="5" fill="#10b981" stroke="var(--background)" stroke-width="1.5" />
+            <text x="664" y="130" font-size="12" fill="#10b981" font-weight="700">TXI</text>
+            <line x1="692" y1="126" x2="792" y2="126" stroke="#10b981" stroke-width="1.8" stroke-dasharray="4 3" />
+            <text x="742" y="120" font-size="12" fill="#10b981" font-weight="700" text-anchor="middle">Chan1 MOS</text>
+            <circle cx="830" cy="126" r="5" fill="#10b981" stroke="var(--background)" stroke-width="1.5" />
+            <text x="820" y="130" font-size="12" fill="#10b981" font-weight="700" text-anchor="end">TXO</text>
+
+            <!-- Row 2: y=154 Chan1 RXO <- RXI (UNUSED 10k/10k) -->
+            <circle cx="654" cy="154" r="4.5" fill="var(--muted-foreground)" stroke="var(--background)" stroke-width="1.5" />
+            <text x="664" y="158" font-size="12" fill="var(--muted-foreground)">RXO</text>
+            <text x="742" y="158" font-size="12" fill="var(--muted-foreground)" text-anchor="middle" class="svg-label-sans">× 不用(10k)</text>
+            <circle cx="830" cy="154" r="4.5" fill="var(--muted-foreground)" stroke="var(--background)" stroke-width="1.5" />
+            <text x="820" y="158" font-size="12" fill="var(--muted-foreground)" text-anchor="end">RXI</text>
+
+            <!-- Row 3: y=182 LV <-> HV -->
+            <circle cx="654" cy="182" r="5" fill="#f59e0b" stroke="var(--background)" stroke-width="1.5" />
+            <text x="664" y="186" font-size="12" fill="#f59e0b" font-weight="700">LV</text>
+            <text x="742" y="186" font-size="12" fill="var(--muted-foreground)" text-anchor="middle">3.3V | 5V</text>
+            <circle cx="830" cy="182" r="5" fill="#ef4444" stroke="var(--background)" stroke-width="1.5" />
+            <text x="820" y="186" font-size="12" fill="#ef4444" font-weight="700" text-anchor="end">HV</text>
+
+            <!-- Row 4: y=210 GND to GND (internally connected) -->
+            <circle cx="654" cy="210" r="4.5" fill="#64748b" stroke="var(--background)" stroke-width="1.5" />
+            <text x="664" y="214" font-size="12" fill="var(--foreground)" font-weight="700">GND</text>
+            <line x1="696" y1="210" x2="788" y2="210" stroke="#64748b" stroke-width="1.6" stroke-dasharray="3 3" />
+            <text x="742" y="205" font-size="12" fill="var(--muted-foreground)" text-anchor="middle" class="svg-label-sans">内部连通</text>
+            <circle cx="830" cy="210" r="5" fill="#64748b" stroke="var(--background)" stroke-width="1.5" />
+            <text x="820" y="214" font-size="12" fill="var(--foreground)" font-weight="700" text-anchor="end">GND</text>
+
+            <!-- Row 5: y=238 Chan2 RXO <- RXI (UNUSED 10k/10k) -->
+            <circle cx="654" cy="238" r="4.5" fill="var(--muted-foreground)" stroke="var(--background)" stroke-width="1.5" />
+            <text x="664" y="242" font-size="12" fill="var(--muted-foreground)">RXO</text>
+            <text x="742" y="242" font-size="12" fill="var(--muted-foreground)" text-anchor="middle" class="svg-label-sans">× 不用(10k)</text>
+            <circle cx="830" cy="238" r="4.5" fill="var(--muted-foreground)" stroke="var(--background)" stroke-width="1.5" />
+            <text x="820" y="242" font-size="12" fill="var(--muted-foreground)" text-anchor="end">RXI</text>
+
+            <!-- Row 6: y=266 Chan2 TXI <-> TXO (RESERVED) -->
+            <circle cx="654" cy="266" r="4.5" fill="var(--muted-foreground)" stroke="var(--background)" stroke-width="1.5" />
+            <text x="664" y="270" font-size="12" fill="var(--muted-foreground)">TXI</text>
+            <text x="742" y="270" font-size="12" fill="var(--muted-foreground)" text-anchor="middle" class="svg-label-sans">Chan2 预留</text>
+            <circle cx="830" cy="266" r="4.5" fill="var(--muted-foreground)" stroke="var(--background)" stroke-width="1.5" />
+            <text x="820" y="270" font-size="12" fill="var(--muted-foreground)" text-anchor="end">TXO</text>
+
+            <!-- Orientation caption inside bottom -->
+            <text x="742" y="291" font-size="12" fill="var(--muted-foreground)" text-anchor="middle" class="svg-label-sans">元件面朝上·顺转90°</text>
+          </g>
+
+          <!-- ================= SHIFTER BLOCK: MODE B (BACKUP RESISTOR DIVIDER) ================= -->
+          <g id="shifter-divider" class="wire-group" data-group="odor" data-wire="odor-tx" style="display:none" data-note="备用方案 B 电阻分压：R1 = 1kΩ 串联（A → GPIO5），R2 = 2kΩ 下拉（GPIO5 → GND）。空载分压 5.0V × 2/(1+2) = 3.33V；接好先用万用表复测 ≤3.35V！">
+            <rect x="654" y="104" width="176" height="124" rx="10" fill="var(--background)" stroke="#10b981" stroke-width="2" />
+            <text x="742" y="120" font-size="12" fill="#10b981" font-weight="700" text-anchor="middle" class="svg-label-sans">电阻分压 (5V→3.33V)</text>
+            <!-- Line from right (830,126) into R1 -->
+            <line x1="830" y1="126" x2="800" y2="126" stroke="#10b981" stroke-width="2.5" />
+            <!-- R1 box -->
+            <rect x="756" y="116" width="44" height="20" rx="3" fill="var(--card)" stroke="#10b981" stroke-width="2" />
+            <text x="778" y="130" font-size="12" fill="var(--foreground)" text-anchor="middle">1kΩ</text>
+            <!-- Tap node to left (654,126) -->
+            <line x1="756" y1="126" x2="654" y2="126" stroke="#10b981" stroke-width="2.5" />
+            <circle cx="712" cy="126" r="4" fill="#10b981" />
+            <!-- R2 vertical to GND (830,210) -->
+            <line x1="712" y1="126" x2="712" y2="154" stroke="#10b981" stroke-width="2.5" />
+            <rect x="690" y="154" width="44" height="22" rx="3" fill="var(--card)" stroke="#64748b" stroke-width="2" />
+            <text x="712" y="169" font-size="12" fill="var(--foreground)" text-anchor="middle">2kΩ</text>
+            <line x1="712" y1="176" x2="712" y2="210" stroke="#64748b" stroke-width="2.5" />
+            <line x1="712" y1="210" x2="830" y2="210" stroke="#64748b" stroke-width="2.5" />
+            <circle cx="830" cy="210" r="4.5" fill="#64748b" stroke="var(--background)" stroke-width="1.5" />
+            <text x="780" y="202" font-size="12" fill="var(--muted-foreground)" text-anchor="middle">GND</text>
+          </g>
+
+          <!-- ================= MODULE: JH-2009 (LEFT) ================= -->
+          <g>
+            <rect x="20" y="218" width="206" height="156" rx="12" fill="var(--background)" stroke="#eab308" stroke-width="2" />
+            <rect x="20" y="218" width="206" height="34" rx="10" fill="color-mix(in srgb, #eab308 18%, var(--background))" />
+            <text x="123" y="240" font-size="13" fill="var(--foreground)" font-weight="700" text-anchor="middle">JH-2009-G-100-N</text>
+            <text x="32" y="274" font-size="12" fill="var(--muted-foreground)" class="svg-label-sans">红外漫反射 (GH2.0)</text>
+
+            <!-- Pins right edge x=226 -->
+            <circle cx="226" cy="274" r="6" fill="#f59e0b" stroke="var(--background)" stroke-width="2" />
+            <text x="214" y="278" font-size="12" fill="#f59e0b" font-weight="700" text-anchor="end">1 红 VCC</text>
+
+            <circle cx="226" cy="308" r="6" fill="#64748b" stroke="var(--background)" stroke-width="2" />
+            <text x="214" y="312" font-size="12" fill="var(--foreground)" font-weight="700" text-anchor="end">2 黑 GND</text>
+
+            <circle cx="226" cy="342" r="6" fill="#eab308" stroke="var(--background)" stroke-width="2" />
+            <text x="214" y="346" font-size="12" fill="#eab308" font-weight="700" text-anchor="end">3 黄 OUT</text>
+
+            <text x="32" y="312" font-size="12" fill="var(--muted-foreground)" class="svg-label-sans">3–5V IO 型</text>
+            <text x="32" y="332" font-size="12" fill="var(--warning)" class="svg-label-sans">必须接 3.3V</text>
+            <text x="32" y="354" font-size="12" fill="var(--muted-foreground)" class="svg-label-sans">Active-HIGH</text>
+          </g>
+
+          <!-- Compact legend box top-left -->
+          <g>
+            <rect x="20" y="82" width="206" height="106" rx="10" fill="var(--background)" stroke="var(--border)" stroke-width="1.5" />
+            <text x="32" y="106" font-size="12" fill="var(--foreground)" font-weight="700" class="svg-label-sans">串口资源分配</text>
+            <text x="32" y="128" font-size="12" fill="var(--muted-foreground)" class="svg-label-sans">USB-C：日志 / CLI 配网</text>
+            <text x="32" y="148" font-size="12" fill="#3b82f6" class="svg-label-sans">UART1：LD2410S (115200)</text>
+            <text x="32" y="168" font-size="12" fill="#10b981" class="svg-label-sans">UART0：TW210 (9600)</text>
+          </g>
+
+          <!-- ================= MODULE: ESP32-C3 SUPERMINI (CENTER) ================= -->
+          <g>
+            <!-- USB-C port -->
+            <rect x="403" y="78" width="80" height="28" rx="6" fill="var(--card)" stroke="var(--muted-foreground)" stroke-width="2" />
+            <text x="443" y="96" font-size="12" fill="var(--foreground)" font-weight="700" text-anchor="middle">USB-C</text>
+
+            <!-- Board body -->
+            <rect x="340" y="100" width="206" height="394" rx="14" fill="var(--background)" stroke="var(--foreground)" stroke-width="2.5" />
+            <text x="443" y="138" font-size="14" fill="var(--foreground)" font-weight="700" text-anchor="middle">ESP32-C3</text>
+            <text x="443" y="158" font-size="13" fill="var(--foreground)" font-weight="700" text-anchor="middle">SuperMini</text>
+            <text x="443" y="178" font-size="12" fill="var(--muted-foreground)" text-anchor="middle">ESP32C3FN4</text>
+
+            <rect x="379" y="214" width="128" height="48" rx="8" fill="var(--card)" stroke="var(--border)" stroke-width="1.5" />
+            <text x="443" y="234" font-size="12" fill="var(--foreground)" font-weight="700" text-anchor="middle" class="svg-label-sans">背面丝印视角</text>
+            <text x="443" y="252" font-size="12" fill="var(--muted-foreground)" text-anchor="middle" class="svg-label-sans">USB-C 口朝上</text>
+
+            <text x="443" y="306" font-size="12" fill="var(--muted-foreground)" text-anchor="middle" class="svg-label-sans">⛔ 避开脚位</text>
+            <text x="443" y="326" font-size="12" fill="var(--error)" text-anchor="middle">GPIO2 Strapping</text>
+            <text x="443" y="344" font-size="12" fill="var(--error)" text-anchor="middle">GPIO8 蓝灯/Str.</text>
+            <text x="443" y="362" font-size="12" fill="var(--error)" text-anchor="middle">GPIO9 BOOT/Str.</text>
+            <text x="443" y="380" font-size="12" fill="var(--muted-foreground)" text-anchor="middle">GPIO21 ROM 日志</text>
+
+            <rect x="387" y="422" width="112" height="30" rx="6" fill="var(--card)" stroke="var(--border)" stroke-width="1.5" />
+            <text x="443" y="442" font-size="12" fill="var(--muted-foreground)" text-anchor="middle" class="svg-label-sans">板载陶瓷天线</text>
+
+            <!-- LEFT HEADER (H2): 5V, G, 3.3, 4, 3, 2, 1, 0 -->
+            <circle cx="340" cy="146" r="6" fill="#ef4444" stroke="var(--background)" stroke-width="2" />
+            <text x="353" y="150" font-size="12" fill="#ef4444" font-weight="700">5V</text>
+
+            <circle cx="340" cy="190" r="6" fill="#64748b" stroke="var(--background)" stroke-width="2" />
+            <text x="353" y="194" font-size="12" fill="var(--foreground)" font-weight="700">G</text>
+
+            <circle cx="340" cy="234" r="6" fill="#f59e0b" stroke="var(--background)" stroke-width="2" />
+            <text x="353" y="238" font-size="12" fill="#f59e0b" font-weight="700">3.3</text>
+
+            <circle cx="340" cy="278" r="6" fill="var(--muted-foreground)" stroke="var(--background)" stroke-width="2" />
+            <text x="353" y="282" font-size="12" fill="var(--muted-foreground)">4</text>
+
+            <circle cx="340" cy="322" r="6" fill="#eab308" stroke="var(--background)" stroke-width="2" />
+            <text x="353" y="326" font-size="12" fill="#eab308" font-weight="700">3</text>
+
+            <circle cx="340" cy="366" r="6" fill="var(--error)" stroke="var(--background)" stroke-width="2" />
+            <text x="353" y="370" font-size="12" fill="var(--error)">2</text>
+
+            <circle cx="340" cy="410" r="6" fill="var(--muted-foreground)" stroke="var(--background)" stroke-width="2" />
+            <text x="353" y="414" font-size="12" fill="var(--muted-foreground)">1</text>
+
+            <circle cx="340" cy="454" r="6" fill="var(--muted-foreground)" stroke="var(--background)" stroke-width="2" />
+            <text x="353" y="458" font-size="12" fill="var(--muted-foreground)">0</text>
+
+            <!-- RIGHT HEADER (H1): 5, 6, 7, 8, 9, 10, 20, 21 -->
+            <circle cx="546" cy="146" r="6" fill="#10b981" stroke="var(--background)" stroke-width="2" />
+            <text x="533" y="150" font-size="12" fill="#10b981" font-weight="700" text-anchor="end">5</text>
+
+            <circle cx="546" cy="190" r="6" fill="#06b6d4" stroke="var(--background)" stroke-width="2" />
+            <text x="533" y="194" font-size="12" fill="#06b6d4" font-weight="700" text-anchor="end">6</text>
+
+            <circle cx="546" cy="234" r="6" fill="#3b82f6" stroke="var(--background)" stroke-width="2" />
+            <text x="533" y="238" font-size="12" fill="#3b82f6" font-weight="700" text-anchor="end">7</text>
+
+            <circle cx="546" cy="278" r="6" fill="var(--error)" stroke="var(--background)" stroke-width="2" />
+            <text x="533" y="282" font-size="12" fill="var(--error)" text-anchor="end">8</text>
+
+            <circle cx="546" cy="322" r="6" fill="var(--error)" stroke="var(--background)" stroke-width="2" />
+            <text x="533" y="326" font-size="12" fill="var(--error)" text-anchor="end">9</text>
+
+            <circle cx="546" cy="366" r="6" fill="#a855f7" stroke="var(--background)" stroke-width="2" />
+            <text x="533" y="370" font-size="12" fill="#a855f7" font-weight="700" text-anchor="end">10</text>
+
+            <circle cx="546" cy="410" r="6" fill="var(--muted-foreground)" stroke="var(--background)" stroke-width="2" />
+            <text x="533" y="414" font-size="12" fill="var(--muted-foreground)" text-anchor="end">20</text>
+
+            <circle cx="546" cy="454" r="6" fill="var(--muted-foreground)" stroke="var(--background)" stroke-width="2" />
+            <text x="533" y="458" font-size="12" fill="var(--muted-foreground)" text-anchor="end">21</text>
+          </g>
+
+          <!-- ================= MODULE: TW210-D150 (RIGHT TOP) ================= -->
+          <g>
+            <rect x="892" y="76" width="172" height="180" rx="12" fill="var(--background)" stroke="#10b981" stroke-width="2" />
+            <rect x="892" y="76" width="172" height="32" rx="10" fill="color-mix(in srgb, #10b981 18%, var(--background))" />
+            <text x="978" y="97" font-size="13" fill="var(--foreground)" font-weight="700" text-anchor="middle">TW210-D150</text>
+            <text x="1052" y="130" font-size="12" fill="var(--muted-foreground)" text-anchor="end" class="svg-label-sans">× 悬空</text>
+            <text x="1052" y="164" font-size="12" fill="var(--muted-foreground)" text-anchor="end">TX(5V)</text>
+            <text x="1052" y="198" font-size="12" fill="var(--error)" text-anchor="end">无反接!</text>
+            <text x="1052" y="232" font-size="12" fill="var(--muted-foreground)" text-anchor="end">XH2.54</text>
+
+            <!-- Pins left edge x=892 (top->bottom B / A / 5V / GND matching datasheet Fig 2) -->
+            <circle cx="892" cy="126" r="6" fill="var(--muted-foreground)" stroke="var(--background)" stroke-width="2" />
+            <text x="904" y="130" font-size="12" fill="var(--muted-foreground)" font-weight="700">B (RX)</text>
+
+            <circle cx="892" cy="160" r="6" fill="#10b981" stroke="var(--background)" stroke-width="2" />
+            <text x="904" y="164" font-size="12" fill="#10b981" font-weight="700">A (TX)</text>
+
+            <circle cx="892" cy="194" r="6" fill="#ef4444" stroke="var(--background)" stroke-width="2" />
+            <text x="904" y="198" font-size="12" fill="#ef4444" font-weight="700">5V</text>
+
+            <circle cx="892" cy="228" r="6" fill="#64748b" stroke="var(--background)" stroke-width="2" />
+            <text x="904" y="232" font-size="12" fill="var(--foreground)" font-weight="700">GND</text>
+          </g>
+
+          <!-- ================= MODULE: HLK-LD2410S (RIGHT BOTTOM) ================= -->
+          <g>
+            <rect x="856" y="336" width="208" height="216" rx="12" fill="var(--background)" stroke="#3b82f6" stroke-width="2" />
+            <rect x="856" y="336" width="208" height="34" rx="10" fill="color-mix(in srgb, #3b82f6 18%, var(--background))" />
+            <text x="960" y="358" font-size="13" fill="var(--foreground)" font-weight="700" text-anchor="middle">HLK-LD2410S (J2)</text>
+
+            <!-- Pins left edge x=856 -->
+            <circle cx="856" cy="392" r="6" fill="#f59e0b" stroke="var(--background)" stroke-width="2" />
+            <text x="868" y="396" font-size="12" fill="#f59e0b" font-weight="700">1 3V3</text>
+            <text x="1052" y="396" font-size="12" fill="var(--muted-foreground)" text-anchor="end">3.0–3.6V</text>
+
+            <circle cx="856" cy="426" r="6" fill="#64748b" stroke="var(--background)" stroke-width="2" />
+            <text x="868" y="430" font-size="12" fill="var(--foreground)" font-weight="700">2 GND</text>
+            <text x="1052" y="430" font-size="12" fill="var(--muted-foreground)" text-anchor="end">共地</text>
+
+            <circle cx="856" cy="460" r="6" fill="#3b82f6" stroke="var(--background)" stroke-width="2" />
+            <text x="868" y="464" font-size="12" fill="#3b82f6" font-weight="700">3 OT1(TX)</text>
+            <text x="1052" y="464" font-size="12" fill="var(--muted-foreground)" text-anchor="end">3.3V TTL</text>
+
+            <circle cx="856" cy="494" r="6" fill="#06b6d4" stroke="var(--background)" stroke-width="2" />
+            <text x="868" y="498" font-size="12" fill="#06b6d4" font-weight="700">4 RX</text>
+            <text x="1052" y="498" font-size="12" fill="var(--muted-foreground)" text-anchor="end">3.3V TTL</text>
+
+            <circle cx="856" cy="528" r="6" fill="#a855f7" stroke="var(--background)" stroke-width="2" />
+            <text x="868" y="532" font-size="12" fill="#a855f7" font-weight="700">5 OT2(IO)</text>
+            <text x="1052" y="532" font-size="12" fill="var(--muted-foreground)" text-anchor="end">高=有人</text>
+          </g>
+        </svg>
+      </div>
+    </div>
+
+    <!-- Exact Pin-to-Pin Table -->
+    <section class="card">
+      <div class="table-header">
+        <h2 class="section-title">逐脚接线对照表（点击行可高亮上方对应连线）</h2>
+        <span id="row-count-badge" class="text-xs text-muted">共 14 条连接（含 1 条可选 OT2）</span>
+      </div>
+      <div class="scroll-x">
+        <table>
+          <thead>
+            <tr>
+              <th>传感器 / 模块</th>
+              <th>模块引脚</th>
+              <th>中间器件</th>
+              <th>ESP32-C3 丝印 / GPIO</th>
+              <th>说明与电平</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr class="pin-row" data-group="power" data-wire="pwr-3v3">
+              <td class="font-medium">JH-2009 (GH2.0-3P)</td>
+              <td class="font-mono">Pin1 红线 (VCC)</td>
+              <td class="text-muted">直连</td>
+              <td class="font-mono font-semibold text-warning">3.3 (3V3)</td>
+              <td class="text-xs text-muted">必须接 3.3V，勿接 5V</td>
+            </tr>
+            <tr class="pin-row" data-group="power" data-wire="pwr-gnd">
+              <td class="font-medium">JH-2009 (GH2.0-3P)</td>
+              <td class="font-mono">Pin2 黑线 (GND)</td>
+              <td class="text-muted">直连</td>
+              <td class="font-mono font-semibold">G (GND)</td>
+              <td class="text-xs text-muted">共地</td>
+            </tr>
+            <tr class="pin-row" data-group="ir" data-wire="ir-out">
+              <td class="font-medium">JH-2009 (GH2.0-3P)</td>
+              <td class="font-mono">Pin3 黄线 (OUT)</td>
+              <td class="text-muted">直连</td>
+              <td class="font-mono font-semibold" style="color:#eab308">3 (GPIO3)</td>
+              <td class="text-xs text-muted">Active-HIGH（空闲=0V，触发≈3.3V）</td>
+            </tr>
+            <tr class="pin-row" data-group="power" data-wire="pwr-3v3">
+              <td class="font-medium">HLK-LD2410S (J2)</td>
+              <td class="font-mono">Pin1 3V3</td>
+              <td class="text-muted">直连</td>
+              <td class="font-mono font-semibold text-warning">3.3 (3V3)</td>
+              <td class="text-xs text-muted">3.0–3.6V（&lt;1mA），勿误接 J1 SWD 口</td>
+            </tr>
+            <tr class="pin-row" data-group="power" data-wire="pwr-gnd">
+              <td class="font-medium">HLK-LD2410S (J2)</td>
+              <td class="font-mono">Pin2 GND</td>
+              <td class="text-muted">直连</td>
+              <td class="font-mono font-semibold">G (GND)</td>
+              <td class="text-xs text-muted">共地</td>
+            </tr>
+            <tr class="pin-row" data-group="mmwave" data-wire="mmw-tx">
+              <td class="font-medium">HLK-LD2410S (J2)</td>
+              <td class="font-mono">Pin3 OT1 (UART_TX)</td>
+              <td class="text-muted">直连（交叉）</td>
+              <td class="font-mono font-semibold" style="color:#3b82f6">7 (GPIO7 / UART1 RX)</td>
+              <td class="text-xs text-muted">3.3V TTL，115200 8N1</td>
+            </tr>
+            <tr class="pin-row" data-group="mmwave" data-wire="mmw-rx">
+              <td class="font-medium">HLK-LD2410S (J2)</td>
+              <td class="font-mono">Pin4 RX (UART_RX)</td>
+              <td class="text-muted">直连（交叉）</td>
+              <td class="font-mono font-semibold" style="color:#06b6d4">6 (GPIO6 / UART1 TX)</td>
+              <td class="text-xs text-muted">3.3V TTL，下发查询/配置指令</td>
+            </tr>
+            <tr class="pin-row" data-group="mmwave" data-wire="mmw-ot2">
+              <td class="font-medium">HLK-LD2410S (J2)</td>
+              <td class="font-mono">Pin5 OT2 (IO)</td>
+              <td class="text-muted">可选直连</td>
+              <td class="font-mono font-semibold" style="color:#a855f7">10 (GPIO10)</td>
+              <td class="text-xs text-muted">高=有人/低=无人；不接则 config.h 设 -1</td>
+            </tr>
+            <tr class="pin-row module-only-row" data-group="power" data-wire="pwr-5v">
+              <td class="font-medium">2路电平转换模块</td>
+              <td class="font-mono">HV (高压参考)</td>
+              <td class="text-muted">直连</td>
+              <td class="font-mono font-semibold text-error">5V (VBUS)</td>
+              <td class="text-xs text-muted">与 TW210 共用 5V，无防反接</td>
+            </tr>
+            <tr class="pin-row module-only-row" data-group="power" data-wire="pwr-3v3">
+              <td class="font-medium">2路电平转换模块</td>
+              <td class="font-mono">LV (低压参考)</td>
+              <td class="text-muted">直连</td>
+              <td class="font-mono font-semibold text-warning">3.3 (3V3)</td>
+              <td class="text-xs text-warning font-medium">必接！本板无 3.3V LDO，且勿对外供电</td>
+            </tr>
+            <tr class="pin-row module-only-row" data-group="power" data-wire="pwr-gnd">
+              <td class="font-medium">2路电平转换模块</td>
+              <td class="font-mono">GND (任一侧)</td>
+              <td class="text-muted">直连</td>
+              <td class="font-mono font-semibold">G (GND)</td>
+              <td class="text-xs text-muted">上下两颗 GND 内部连通，接 1 根共地即可</td>
+            </tr>
+            <tr class="pin-row" data-group="power" data-wire="pwr-5v">
+              <td class="font-medium">TW210-D150 (XH2.54)</td>
+              <td class="font-mono">5V</td>
+              <td class="text-muted">直连</td>
+              <td class="font-mono font-semibold text-error">5V (VBUS)</td>
+              <td class="text-xs text-error font-medium">≤70mA，无反接保护！接反必烧</td>
+            </tr>
+            <tr class="pin-row" data-group="power" data-wire="pwr-gnd">
+              <td class="font-medium">TW210-D150 (XH2.54)</td>
+              <td class="font-mono">GND</td>
+              <td class="text-muted">直连</td>
+              <td class="font-mono font-semibold">G (GND)</td>
+              <td class="text-xs text-muted">共地（与电平转换模块 / 分压电阻共地）</td>
+            </tr>
+            <tr class="pin-row" data-group="odor" data-wire="odor-tx">
+              <td class="font-medium">TW210-D150 (XH2.54)</td>
+              <td class="font-mono">A (UART_TX 5V)</td>
+              <td id="table-shifter-cell" class="font-medium text-primary">2路模块 Chan1 (TXO→TXI)</td>
+              <td class="font-mono font-semibold" style="color:#10b981">5 (GPIO5 / UART0 RX)</td>
+              <td id="table-odor-note" class="text-xs text-muted">9600 8N1 主动上传；RXI/RXO 悬空不用（10k/10k 仅 ~2.5V），严禁直连！</td>
+            </tr>
+            <tr class="text-muted">
+              <td>TW210-D150 (XH2.54)</td>
+              <td class="font-mono">B (UART_RX 5V)</td>
+              <td>悬空不接</td>
+              <td class="font-mono">—</td>
+              <td class="text-xs">默认悬空不接（未来启用问答模式可走模块 Chan2 TXO↔TXI 接 GPIO4）</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Pre-power Safety Checklist -->
+    <section class="checklist-card">
+      <div class="checklist-header">
+        <h2 class="section-title">首次上电前安全自检清单</h2>
+        <span id="check-progress" class="text-xs font-mono text-muted">0 / 7</span>
+      </div>
+      <div class="checklist-grid">
+        <label class="check-item">
+          <input type="checkbox" class="safety-chk" />
+          <span><strong>电平转换模块排针与电源核验</strong>：确认排针焊接无连锡；核对丝印 <code>HV → 5V</code>、<code>LV → 3.3</code>、<code>GND → G</code>（切勿接反 HV/LV，勿漏接 LV=3.3V，勿把 LV 当 3.3V 电源给传感器供电）。</span>
+        </label>
+        <label class="check-item">
+          <input type="checkbox" class="safety-chk" />
+          <span><strong>TW210 降压通路核验</strong>：确认 <code>TW210 A (TX)</code> 接 <code>Chan1 TXO</code>（HV 侧最左脚，勿接 RXI）；<strong>先不接 GPIO5</strong>，上电测 <code>Chan1 TXI</code>（LV 侧最左脚）对 GND 电压确认约 <strong>3.2–3.3V（≤3.35V）</strong>后再接入 GPIO5。</span>
+        </label>
+        <label class="check-item">
+          <input type="checkbox" class="safety-chk" />
+          <span><strong>JH-2009 核验</strong>：红线接 <code>3.3</code>（非 5V），确认黄线空闲 ≈0V、触发 ≈3.3V（≤3.3V）再接 GPIO3。</span>
+        </label>
+        <label class="check-item">
+          <input type="checkbox" class="safety-chk" />
+          <span><strong>TW210 防反接</strong>：对照丝印核对 <code>5V</code> 与 <code>GND</code>（切勿接反，无反接保护）。</span>
+        </label>
+        <label class="check-item">
+          <input type="checkbox" class="safety-chk" />
+          <span><strong>LD2410S 核验</strong>：插正面 5Pin <strong>J2</strong>（非 J1），确认 <code>OT1→GPIO7</code>、<code>RX←GPIO6</code> 交叉。</span>
+        </label>
+        <label class="check-item">
+          <input type="checkbox" class="safety-chk" />
+          <span><strong>避开风险脚</strong>：确认 <code>GPIO2 / GPIO8 / GPIO9</code> 与 <code>GPIO21</code> 均未被外接线占用。</span>
+        </label>
+        <label class="check-item span-2">
+          <input type="checkbox" class="safety-chk" />
+          <span><strong>TW210 环境与预热</strong>：周边禁用硅胶/玻璃胶；正式采集前预热 ≥24h（存放 1–6 月 ≥48h，&gt;6 月 ≥72h）。</span>
+        </label>
+      </div>
+    </section>
+
+  </div>
+
+  <script>
+    (function () {
+      const filterBtns = document.querySelectorAll('.filter-btn');
+      const shifterBtns = document.querySelectorAll('.shifter-btn');
+      const wireGroups = document.querySelectorAll('.wire-group');
+      const pinRows = document.querySelectorAll('.pin-row');
+      const moduleOnlyRows = document.querySelectorAll('.module-only-row');
+      const wireHint = document.getElementById('wire-hint');
+      const shifterModule = document.getElementById('shifter-module');
+      const shifterDivider = document.getElementById('shifter-divider');
+      const wireShifterHv = document.getElementById('wire-shifter-hv');
+      const wireShifterLv = document.getElementById('wire-shifter-lv');
+      const tableShifterCell = document.getElementById('table-shifter-cell');
+      const tableOdorNote = document.getElementById('table-odor-note');
+      const rowCountBadge = document.getElementById('row-count-badge');
+      const checkboxes = document.querySelectorAll('.safety-chk');
+      const checkProgress = document.getElementById('check-progress');
+
+      let activeFilter = 'all';
+      let selectedWire = null;
+      let shifterMode = 'module';
+
+      function applyHighlight() {
+        wireGroups.forEach((g) => {
+          const grp = g.getAttribute('data-group');
+          const wire = g.getAttribute('data-wire');
+          let visible = true;
+          if (selectedWire) {
+            visible = wire === selectedWire;
+          } else if (activeFilter !== 'all') {
+            visible = grp === activeFilter;
+          }
+          g.classList.toggle('wire-dim', !visible);
+          g.classList.toggle('wire-active', visible);
+        });
+
+        pinRows.forEach((row) => {
+          const wire = row.getAttribute('data-wire');
+          row.classList.toggle('row-selected', Boolean(selectedWire && wire === selectedWire));
+        });
+      }
+
+      function applyShifterMode(mode) {
+        shifterMode = mode;
+        const isModule = mode === 'module';
+        shifterModule.style.display = isModule ? '' : 'none';
+        wireShifterHv.style.display = isModule ? '' : 'none';
+        wireShifterLv.style.display = isModule ? '' : 'none';
+        shifterDivider.style.display = isModule ? 'none' : '';
+        moduleOnlyRows.forEach((r) => {
+          r.style.display = isModule ? '' : 'none';
+        });
+        tableShifterCell.textContent = isModule ? '2路模块 Chan1 (TXO→TXI)' : '1kΩ+2kΩ 分压';
+        tableShifterCell.className = isModule
+          ? 'font-medium text-primary'
+          : 'font-medium text-error';
+        tableOdorNote.textContent = isModule
+          ? '9600 8N1 主动上传；RXI/RXO 悬空不用（10k/10k 仅 ~2.5V），严禁直连！'
+          : '9600 8N1 主动上传；空载 5.0V×2/3=3.33V，测 ≤3.35V 后接入，严禁直连！';
+        rowCountBadge.textContent = isModule
+          ? '共 14 条连接（含 1 条可选 OT2）'
+          : '共 11 条连接（含 1 条可选 OT2）';
+      }
+
+      filterBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          activeFilter = btn.getAttribute('data-filter');
+          selectedWire = null;
+          filterBtns.forEach((b) => b.classList.toggle('tab-active', b === btn));
+          wireHint.textContent = activeFilter === 'all'
+            ? '已显示全部连线；点击任意连线或表格行可聚焦单条信号。'
+            : `已筛选：${btn.textContent}（点击“全部连线”恢复）。`;
+          applyHighlight();
+        });
+      });
+
+      shifterBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const mode = btn.getAttribute('data-shifter');
+          shifterBtns.forEach((b) => b.classList.toggle('tab-active', b === btn));
+          applyShifterMode(mode);
+          wireHint.textContent = mode === 'module'
+            ? '已切换方案 A：实选 2 路电平转换模块（Chan1 TXO→TXI，HV=5V，LV=3.3V，GND 共地）。'
+            : '已切换方案 B：备用 1kΩ 串联 + 2kΩ 对地电阻分压（5.0V → 3.33V）。';
+          applyHighlight();
+        });
+      });
+
+      wireGroups.forEach((g) => {
+        g.addEventListener('click', () => {
+          const wire = g.getAttribute('data-wire');
+          if (selectedWire === wire) {
+            selectedWire = null;
+            wireHint.textContent = '已取消高亮。';
+          } else {
+            selectedWire = wire;
+            let note = g.getAttribute('data-note');
+            if (wire === 'odor-tx') {
+              const activeBox = shifterMode === 'module' ? shifterModule : shifterDivider;
+              note = activeBox.getAttribute('data-note') || note;
+            }
+            if (note) wireHint.textContent = note;
+          }
+          applyHighlight();
+        });
+      });
+
+      pinRows.forEach((row) => {
+        row.addEventListener('click', () => {
+          const wire = row.getAttribute('data-wire');
+          if (selectedWire === wire) {
+            selectedWire = null;
+            wireHint.textContent = '已取消高亮。';
+          } else {
+            selectedWire = wire;
+            let note = null;
+            if (wire === 'odor-tx') {
+              const activeBox = shifterMode === 'module' ? shifterModule : shifterDivider;
+              note = activeBox.getAttribute('data-note');
+            }
+            if (!note) {
+              const matching = document.querySelector(`.wire-group[data-wire="${wire}"]`);
+              if (matching) note = matching.getAttribute('data-note');
+            }
+            if (note) wireHint.textContent = note;
+          }
+          applyHighlight();
+        });
+      });
+
+      function updateChecklist() {
+        let done = 0;
+        checkboxes.forEach((c) => { if (c.checked) done++; });
+        checkProgress.textContent = `${done} / ${checkboxes.length}`;
+      }
+      checkboxes.forEach((c) => c.addEventListener('change', updateChecklist));
+      applyShifterMode('module');
+      updateChecklist();
+      applyHighlight();
+    })();
+  </script>
+</body>
+</html>

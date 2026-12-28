@@ -27,7 +27,7 @@ static uint64_t uptime_ms_64() {
 
 #if defined(PAWSENSE_MODE_TEST_IR)
 // ---------------------------------------------------------------------------
-// Standalone bench test: JH-2009 (3-5V IO, Active-LOW)
+// Standalone bench test: JH-2009 (3-5V IO, Active-HIGH in M01)
 // ---------------------------------------------------------------------------
 static SensorIr g_ir(PIN_IR_OUT, IR_ACTIVE_LEVEL, IR_DEBOUNCE_MS);
 static uint32_t g_last_heartbeat_ms = 0;
@@ -35,7 +35,7 @@ static uint32_t g_last_heartbeat_ms = 0;
 void setup() {
   Serial.begin(115200);
   delay(500);
-  Serial.println("\n=== PawSense AI Phase 1: test_ir (JH-2009 Active-LOW) ===");
+  Serial.println("\n=== PawSense AI Phase 1: test_ir (JH-2009 Active-HIGH) ===");
   Serial.printf("PIN_IR_OUT=GPIO%d active_level=%u debounce_ms=%lu\n",
                 PIN_IR_OUT, IR_ACTIVE_LEVEL, static_cast<unsigned long>(IR_DEBOUNCE_MS));
   g_ir.begin();

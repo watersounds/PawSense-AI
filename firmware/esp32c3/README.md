@@ -1,4 +1,4 @@
-# PawSense AI — ESP32-C3 黑 SuperMini 固件（Phase 1 · `v0.1.1-phase1`）
+# PawSense AI — ESP32-C3 黑 SuperMini 固件（Phase 1 · `v0.1.2-phase1`）
 
 基于 **VS Code + PlatformIO**（底层 `framework = arduino`，即构建在 ESP-IDF + FreeRTOS 之上的官方 C++ SDK），负责采集 `JH-2009` 红外、`HLK-LD2410S` 24GHz 毫米波、`TW210-D150` 宠物异味模组数据并通过 Wi-Fi HTTP POST 上报。
 
@@ -21,11 +21,13 @@
 
 ## 2. 上电前安全与接线检查（必看）
 
+> 精确到引脚的交互式接线图（支持离线浏览器直接打开）：[`docs/pawsense_wiring_diagram.html`](../../docs/pawsense_wiring_diagram.html)
+
 | 模块 | ESP32-C3 SuperMini 脚位 | 关键安全提醒 |
 |---|---|---|
-| `JH-2009`（已确认 `3–5V` IO 型，Active-LOW） | `3.3V`、`GND`、`GPIO3` | **必须接 `3.3V`（勿接 `5V`）**，确保空闲高电平 `≤3.3V`；接黄线前用万用表确认空闲 `≈3.3V`、触发 `≈0V`。 |
+| `JH-2009`（已实测 `3–5V` IO 型，M01 为 Active-HIGH） | `3.3V`、`GND`、`GPIO3` | **必须接 `3.3V`（勿接 `5V`）**，确保触发高电平 `≤3.3V`；实测 M01 空旷 `raw=0`（`≈0V`）、靠近 `raw=1`（`≈3.3V`）。 |
 | `HLK-LD2410S`（24GHz 毫米波） | `3.3V`、`GND`、`GPIO6(TX)→RX`、`GPIO7(RX)←OT1`、可选 `GPIO10←OT2` | `0–3.3V` TTL 直连；勿接 `5V`。如不接 `OT2`，将 `include/config.h` 中 `PIN_MMWAVE_OT2` 设为 `-1`。 |
-| `TW210-D150`（宠物异味） | `5V(VBUS)`、`GND`、`GPIO5(UART0 RX)←分压/电平转换←A(TX)` | **5V 供电无反接保护！`A(TX)` 为 5V 电平，严禁直连 GPIO5！** 必须经 5V→3.3V 电平转换或电阻分压（如 `1kΩ` 串联 + `2kΩ` 对地）。默认仅收主动上传（`PIN_ODOR_TX = -1`）；禁用硅胶/玻璃胶；正式采集前预热 `≥24h`（存放 1–6 个月 `≥48h`，>6 个月 `≥72h`）。 |
+| `TW210-D150`（宠物异味） | `5V(VBUS)`、`GND`、`GPIO5(UART0 RX)←电平转换←A(TX)` | **5V 供电无反接保护！`A(TX)` 为 5V 电平，严禁直连 GPIO5！** 推荐走 2 路电平转换模块 `Chan1 TXO→TXI`（`HV=5V, LV=3.3V, GND` 共地，勿用 `10k/10k` 的 `RXI/RXO`）；备用 `1kΩ+2kΩ` 分压。默认仅收主动上传（`PIN_ODOR_TX = -1`）；禁用硅胶/玻璃胶；正式采集前预热 `≥24h`（存放 1–6 个月 `≥48h`，>6 个月 `≥72h`）。 |
 
 避开引脚：`GPIO2`、`GPIO8`（板载蓝灯 `CD2`，低电平亮）、`GPIO9`（`BOOT` 按键）、`GPIO18/19`（USB Serial/JTAG）。
 

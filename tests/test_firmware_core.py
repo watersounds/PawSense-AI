@@ -61,7 +61,7 @@ def test_pawsense_core_telemetry_json_schema(tmp_path: Path) -> None:
     assert s1["schema_version"] == "1.0"
     assert s1["ntp_synced"] is True
     assert isinstance(s1["timestamp_utc"], str) and s1["timestamp_utc"].endswith("Z")
-    assert s1["sensors"]["ir"]["active_level"] == 0
+    assert s1["sensors"]["ir"]["active_level"] == 1
     assert s1["sensors"]["ir"]["state"] == 1
     assert s1["sensors"]["mmwave"]["mode"] == "minimal"
     assert s1["sensors"]["mmwave"]["gate_energies_db"] is None

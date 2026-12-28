@@ -26,7 +26,7 @@ struct TelemetryRecord {
   uint32_t dropped_count = 0;
   uint32_t send_failures = 0;
 
-  // IR sensor (JH-2009 3-5V IO, Active-LOW)
+  // IR sensor (JH-2009 3-5V IO, bench-verified Active-HIGH in M01)
   bool ir_enabled = false;
   bool ir_ok = false;
   uint32_t ir_last_update_ms = 0;
