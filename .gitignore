@@ -1,0 +1,41 @@
+# Secrets & local configuration
+.env
+.env.*
+!.env.example
+config/config.yaml
+config/*.local.yaml
+*secrets*
+
+# Real captured media & runtime data
+data/
+logs/
+*.mp4
+*.mkv
+*.avi
+*.h264
+*.wav
+*.pcm
+*.mp3
+*.aac
+*.jsonl
+*.db
+*.sqlite
+*.sqlite3
+
+# Python / pytest / editors / OS
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
+venv/
+.mypy_cache/
+.ruff_cache/
+.DS_Store
+.vscode/
+.idea/
+
+# Embedded build outputs
+.pio/
+build/
+sdkconfig
+sdkconfig.old
