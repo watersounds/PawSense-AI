@@ -17,6 +17,9 @@
 #endif
 
 #if defined(PAWSENSE_MODE_FULL)
+#include "config_store.h"
+#include "pawsense_core/runtime_config.h"
+
 static uint64_t uptime_ms_64() {
   return static_cast<uint64_t>(esp_timer_get_time() / 1000LL);
 }
@@ -196,7 +199,7 @@ void loop() {
 
 #elif defined(PAWSENSE_MODE_FULL)
 // ---------------------------------------------------------------------------
-// Full Phase 1 telemetry firmware
+// Full Phase 1 telemetry firmware (NVS + USB Serial CLI provisioning)
 // ---------------------------------------------------------------------------
 static SensorIr g_ir(PIN_IR_OUT, IR_ACTIVE_LEVEL, IR_DEBOUNCE_MS);
 static SensorMmwave g_mmwave(Serial1, PIN_MMWAVE_RX, PIN_MMWAVE_TX, PIN_MMWAVE_OT2, MMWAVE_BAUDRATE);
@@ -209,6 +212,10 @@ static TelemetryClient g_telemetry(PAWSENSE_CAM_TELEMETRY_URL,
                                    HTTP_POST_TIMEOUT_MS,
                                    HTTP_RETRY_BACKOFF_MS,
                                    TELEMETRY_FLUSH_BATCH_MAX);
+static pawsense::RuntimeConfig g_cfg;
+static ConfigStore g_store;
+static pawsense::SerialLineBuffer g_cli_buf;
+static bool g_nvs_loaded = false;
 
 static uint32_t g_last_sample_ms = 0;
 static uint32_t g_last_heartbeat_ms = 0;
@@ -224,9 +231,104 @@ static void set_led(bool on) {
   digitalWrite(PIN_STATUS_LED, on ? LOW : HIGH);
 }
 
+static void load_default_config() {
+  g_cfg = pawsense::RuntimeConfig{};
+  g_cfg.device_id = PAWSENSE_DEVICE_ID;
+  g_cfg.wifi_ssid = PAWSENSE_WIFI_SSID;
+  g_cfg.wifi_password = PAWSENSE_WIFI_PASSWORD;
+  g_cfg.cam_url = PAWSENSE_CAM_TELEMETRY_URL;
+  g_cfg.api_token = PAWSENSE_API_TOKEN;
+  g_cfg.ntp_server_1 = PAWSENSE_NTP_SERVER_1;
+  g_cfg.ntp_server_2 = PAWSENSE_NTP_SERVER_2;
+}
+
+static void apply_runtime_config() {
+  g_time_sync.begin(g_cfg.ntp_server_1, g_cfg.ntp_server_2);
+  g_telemetry.reconfigure(g_cfg.cam_url, g_cfg.api_token);
+  g_wifi.begin(g_cfg.wifi_ssid, g_cfg.wifi_password);
+}
+
+static void print_heartbeat() {
+  Serial.printf(
+      "[hb] dev=%s wifi=%s rssi=%ld ntp=%s sent=%lu buf=%lu drop=%lu fail=%lu ir=%u mmw_f=%lu odor_f=%lu\n",
+      g_cfg.device_id.c_str(),
+      g_wifi.is_connected() ? "up" : "down",
+      static_cast<long>(g_wifi.rssi_dbm()),
+      g_time_sync.is_synced() ? "yes" : "no",
+      static_cast<unsigned long>(g_telemetry.sent_count()),
+      static_cast<unsigned long>(g_telemetry.buffered_count()),
+      static_cast<unsigned long>(g_telemetry.dropped_count()),
+      static_cast<unsigned long>(g_telemetry.send_failures()),
+      g_ir.snapshot().state,
+      static_cast<unsigned long>(g_mmwave.frame_count()),
+      static_cast<unsigned long>(g_odor.frame_count()));
+}
+
+static void poll_serial_cli() {
+  while (Serial.available() > 0) {
+    const char ch = static_cast<char>(Serial.read());
+    std::string line;
+    const auto status = g_cli_buf.feed(ch, line);
+    if (status == pawsense::SerialLineBuffer::FeedStatus::OVERFLOW_ERROR) {
+      Serial.println("[cli] ERROR line too long (max 256 bytes)");
+      continue;
+    }
+    if (status != pawsense::SerialLineBuffer::FeedStatus::LINE_READY) {
+      continue;
+    }
+
+    const std::string echo = pawsense::mask_cli_echo(line);
+    if (!echo.empty()) {
+      Serial.printf("> %s\n", echo.c_str());
+    }
+
+    const auto res = pawsense::apply_cli_command(g_cfg, line);
+    switch (res.action) {
+      case pawsense::CliAction::NONE:
+        break;
+      case pawsense::CliAction::HELP:
+      case pawsense::CliAction::UPDATED:
+      case pawsense::CliAction::ERROR:
+        Serial.printf("[cli] %s\n", res.message.c_str());
+        break;
+      case pawsense::CliAction::SHOW:
+        Serial.println(g_cfg.format_masked_summary(g_nvs_loaded).c_str());
+        break;
+      case pawsense::CliAction::STATUS:
+        print_heartbeat();
+        break;
+      case pawsense::CliAction::SAVE:
+        if (g_store.save(g_cfg)) {
+          g_nvs_loaded = true;
+          apply_runtime_config();
+          Serial.println("[cli] Saved to NVS and applied.");
+        } else {
+          Serial.println("[cli] ERROR failed to save config to NVS.");
+        }
+        break;
+      case pawsense::CliAction::CLEAR:
+        if (g_store.clear()) {
+          g_nvs_loaded = false;
+          load_default_config();
+          apply_runtime_config();
+          Serial.println("[cli] Cleared NVS and reloaded defaults.");
+        } else {
+          Serial.println("[cli] ERROR failed to clear NVS.");
+        }
+        break;
+      case pawsense::CliAction::REBOOT:
+        Serial.println("[cli] Rebooting...");
+        Serial.flush();
+        delay(100);
+        ESP.restart();
+        break;
+    }
+  }
+}
+
 static pawsense::TelemetryRecord build_record(uint32_t now_ms) {
   pawsense::TelemetryRecord rec;
-  rec.device_id = PAWSENSE_DEVICE_ID;
+  rec.device_id = g_cfg.device_id;
   rec.firmware_version = PAWSENSE_FIRMWARE_VERSION;
   rec.ntp_synced = g_time_sync.is_synced();
   rec.timestamp_utc = rec.ntp_synced ? g_time_sync.format_utc_iso_ms() : "";
@@ -263,8 +365,14 @@ static pawsense::TelemetryRecord build_record(uint32_t now_ms) {
 void setup() {
   Serial.begin(115200);
   delay(400);
+
+  load_default_config();
+  g_nvs_loaded = g_store.load(g_cfg);
+
   Serial.printf("\n=== PawSense AI ESP32-C3 Firmware %s (%s) ===\n",
-                PAWSENSE_FIRMWARE_VERSION, PAWSENSE_DEVICE_ID);
+                PAWSENSE_FIRMWARE_VERSION, g_cfg.device_id.c_str());
+  Serial.println(g_cfg.format_masked_summary(g_nvs_loaded).c_str());
+  Serial.println("[cli] Type 'help' for serial provisioning commands.");
 
   if (PIN_STATUS_LED >= 0) {
     pinMode(PIN_STATUS_LED, OUTPUT);
@@ -280,12 +388,13 @@ void setup() {
     g_odor.begin(millis());
   }
 
-  g_time_sync.begin(PAWSENSE_NTP_SERVER_1, PAWSENSE_NTP_SERVER_2);
-  g_wifi.begin(PAWSENSE_WIFI_SSID, PAWSENSE_WIFI_PASSWORD);
+  apply_runtime_config();
 }
 
 void loop() {
   const uint32_t now = millis();
+
+  poll_serial_cli();
 
   if (ENABLE_SENSOR_IR) {
     g_ir.poll(now);
@@ -318,18 +427,7 @@ void loop() {
 
   if (static_cast<uint32_t>(now - g_last_heartbeat_ms) >= HEARTBEAT_INTERVAL_MS) {
     g_last_heartbeat_ms = now;
-    Serial.printf(
-        "[hb] wifi=%s rssi=%ld ntp=%s sent=%lu buf=%lu drop=%lu fail=%lu ir=%u mmw_f=%lu odor_f=%lu\n",
-        wifi_up ? "up" : "down",
-        static_cast<long>(g_wifi.rssi_dbm()),
-        g_time_sync.is_synced() ? "yes" : "no",
-        static_cast<unsigned long>(g_telemetry.sent_count()),
-        static_cast<unsigned long>(g_telemetry.buffered_count()),
-        static_cast<unsigned long>(g_telemetry.dropped_count()),
-        static_cast<unsigned long>(g_telemetry.send_failures()),
-        g_ir.snapshot().state,
-        static_cast<unsigned long>(g_mmwave.frame_count()),
-        static_cast<unsigned long>(g_odor.frame_count()));
+    print_heartbeat();
   }
 
   delay(2);

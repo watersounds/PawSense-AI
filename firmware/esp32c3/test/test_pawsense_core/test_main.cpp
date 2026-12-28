@@ -6,6 +6,7 @@
 #include <vector>
 
 #include "pawsense_core/ld2410s_parser.h"
+#include "pawsense_core/runtime_config.h"
 #include "pawsense_core/sensor_ir_logic.h"
 #include "pawsense_core/telemetry_buffer.h"
 #include "pawsense_core/tw210_parser.h"
@@ -278,11 +279,100 @@ void test_ring_buffer_and_json() {
   check(json.find("ppm") == std::string::npos, "json never mentions ppm");
 }
 
+void test_runtime_config_and_cli() {
+  pawsense::RuntimeConfig cfg;
+  check(!cfg.has_wifi_credentials(), "default cfg has no wifi ssid");
+  check(cfg.device_id == "esp32c3_01", "default device_id");
+
+  // Valid updates (preserving spaces inside ssid and pass)
+  auto r = pawsense::apply_cli_command(cfg, "set ssid My Home WiFi");
+  check(r.action == pawsense::CliAction::UPDATED && cfg.wifi_ssid == "My Home WiFi", "set ssid preserves spaces");
+  r = pawsense::apply_cli_command(cfg, "set pass s3cr3t pass");
+  check(r.action == pawsense::CliAction::UPDATED && cfg.wifi_password == "s3cr3t pass", "set pass preserves spaces");
+  r = pawsense::apply_cli_command(cfg, "set url http://192.168.1.50:8088/api/v1/telemetry");
+  check(r.action == pawsense::CliAction::UPDATED && cfg.cam_url == "http://192.168.1.50:8088/api/v1/telemetry", "set url");
+  r = pawsense::apply_cli_command(cfg, "set token tok-123");
+  check(r.action == pawsense::CliAction::UPDATED && cfg.api_token == "tok-123", "set token");
+  r = pawsense::apply_cli_command(cfg, "set device_id esp32c3_cat");
+  check(r.action == pawsense::CliAction::UPDATED && cfg.device_id == "esp32c3_cat", "set device_id");
+  r = pawsense::apply_cli_command(cfg, "set ntp1 time.cloudflare.com");
+  check(r.action == pawsense::CliAction::UPDATED && cfg.ntp_server_1 == "time.cloudflare.com", "set ntp1");
+  r = pawsense::apply_cli_command(cfg, "set ntp2 pool.ntp.org");
+  check(r.action == pawsense::CliAction::UPDATED && cfg.ntp_server_2 == "pool.ntp.org", "set ntp2");
+
+  // Masked summary must never leak secrets
+  const std::string summary = cfg.format_masked_summary(true);
+  check(summary.find("source: NVS") != std::string::npos, "summary shows NVS source");
+  check(summary.find("My Home WiFi") != std::string::npos, "summary shows ssid");
+  check(summary.find("***") != std::string::npos, "summary masks secrets");
+  check(summary.find("s3cr3t pass") == std::string::npos, "summary hides wifi_password");
+  check(summary.find("tok-123") == std::string::npos, "summary hides api_token");
+
+  // Echo masking
+  const std::string echo_pass = pawsense::mask_cli_echo("set pass secret123");
+  check(echo_pass.find("secret123") == std::string::npos && echo_pass.find("***") != std::string::npos, "mask_cli_echo pass");
+  const std::string echo_tok = pawsense::mask_cli_echo("set token abc");
+  check(echo_tok.find("abc") == std::string::npos && echo_tok.find("***") != std::string::npos, "mask_cli_echo token");
+  check(pawsense::mask_cli_echo("set ssid MyNet") == "set ssid MyNet", "mask_cli_echo keeps ssid");
+
+  // Validation rejections
+  check(pawsense::apply_cli_command(cfg, "set url ftp://192.168.1.1/x").action == pawsense::CliAction::ERROR, "reject non-http url");
+  check(pawsense::apply_cli_command(cfg, "set ssid " + std::string(33, 'a')).action == pawsense::CliAction::ERROR, "reject oversized ssid");
+  check(pawsense::apply_cli_command(cfg, "set ssid").action == pawsense::CliAction::ERROR, "reject empty ssid");
+  check(pawsense::apply_cli_command(cfg, "set device_id bad id").action == pawsense::CliAction::ERROR, "reject whitespace device_id");
+  check(pawsense::apply_cli_command(cfg, "foobar").action == pawsense::CliAction::ERROR, "reject unknown command");
+
+  // Unset
+  check(pawsense::apply_cli_command(cfg, "unset token").action == pawsense::CliAction::UPDATED && cfg.api_token.empty(), "unset token");
+  check(pawsense::apply_cli_command(cfg, "unset pass").action == pawsense::CliAction::UPDATED && cfg.wifi_password.empty(), "unset pass");
+
+  // Actions
+  check(pawsense::apply_cli_command(cfg, "save").action == pawsense::CliAction::SAVE, "action save");
+  check(pawsense::apply_cli_command(cfg, "clear").action == pawsense::CliAction::CLEAR, "action clear");
+  check(pawsense::apply_cli_command(cfg, "reboot").action == pawsense::CliAction::REBOOT, "action reboot");
+  check(pawsense::apply_cli_command(cfg, "status").action == pawsense::CliAction::STATUS, "action status");
+  check(pawsense::apply_cli_command(cfg, "show").action == pawsense::CliAction::SHOW, "action show");
+  check(pawsense::apply_cli_command(cfg, "help").action == pawsense::CliAction::HELP, "action help");
+  check(pawsense::apply_cli_command(cfg, "?").action == pawsense::CliAction::HELP, "action ?");
+
+  // SerialLineBuffer: CRLF dedup, CR, LF, backspace, overflow recovery
+  pawsense::SerialLineBuffer lbuf;
+  std::string line;
+  for (char c : std::string("show\r\n")) {
+    const auto st = lbuf.feed(c, line);
+    if (c == '\r') {
+      check(st == pawsense::SerialLineBuffer::FeedStatus::LINE_READY && line == "show", "lbuf CR triggers show");
+    } else if (c == '\n') {
+      check(st == pawsense::SerialLineBuffer::FeedStatus::COLLECTING, "lbuf LF after CR ignored");
+    }
+  }
+  for (char c : std::string("abx\b\x7F" "c\n")) {
+    const auto st = lbuf.feed(c, line);
+    if (c == '\n') {
+      check(st == pawsense::SerialLineBuffer::FeedStatus::LINE_READY && line == "ac", "lbuf backspace edits");
+    }
+  }
+  bool saw_overflow = false;
+  for (size_t i = 0; i < pawsense::SerialLineBuffer::kMaxLength + 10; ++i) {
+    if (lbuf.feed('z', line) == pawsense::SerialLineBuffer::FeedStatus::OVERFLOW_ERROR) {
+      saw_overflow = true;
+    }
+  }
+  check(!saw_overflow, "lbuf waits for newline on overflow");
+  check(lbuf.feed('\n', line) == pawsense::SerialLineBuffer::FeedStatus::OVERFLOW_ERROR, "lbuf emits overflow on newline");
+  for (char c : std::string("ok\r")) {
+    const auto st = lbuf.feed(c, line);
+    if (c == '\r') {
+      check(st == pawsense::SerialLineBuffer::FeedStatus::LINE_READY && line == "ok", "lbuf recovers after overflow");
+    }
+  }
+}
+
 void dump_sample_json() {
   // Sample 1: NTP-synced minimal mmWave, triggered IR Active-LOW, odor active upload
   pawsense::TelemetryRecord r1;
   r1.device_id = "esp32c3_01";
-  r1.firmware_version = "0.1.0-phase1";
+  r1.firmware_version = "0.1.1-phase1";
   r1.seq = 1;
   r1.ntp_synced = true;
   r1.timestamp_utc = "2026-12-28T01:30:00.123Z";
@@ -349,6 +439,7 @@ int main(int argc, char** argv) {
   test_ld2410s_parser_and_commands();
   test_tw210_parser();
   test_ring_buffer_and_json();
+  test_runtime_config_and_cli();
 
   if (g_failures > 0) {
     std::cerr << g_failures << " check(s) failed.\n";

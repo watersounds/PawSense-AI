@@ -11,17 +11,21 @@ namespace {
 constexpr time_t kMinValidEpoch = 1700000000;
 }  // namespace
 
-void TimeSync::begin(const char* ntp_server_1, const char* ntp_server_2) {
-  ntp_server_1_ = ntp_server_1;
+void TimeSync::begin(const std::string& ntp_server_1, const std::string& ntp_server_2) {
+  ntp_server_1_ = ntp_server_1.empty() ? "pool.ntp.org" : ntp_server_1;
   ntp_server_2_ = ntp_server_2;
   configured_ = false;
 }
 
 void TimeSync::poll(bool wifi_connected) {
   if (wifi_connected && !configured_) {
-    configTime(0, 0, ntp_server_1_, ntp_server_2_);
+    const char* s2 = ntp_server_2_.empty() ? nullptr : ntp_server_2_.c_str();
+    configTime(0, 0, ntp_server_1_.c_str(), s2);
     configured_ = true;
-    Serial.println("[ntp] sync started (UTC)");
+    Serial.printf("[ntp] sync started (UTC: %s%s%s)\n",
+                  ntp_server_1_.c_str(),
+                  s2 ? ", " : "",
+                  s2 ? s2 : "");
   }
 }
 

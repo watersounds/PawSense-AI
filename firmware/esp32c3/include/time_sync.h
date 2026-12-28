@@ -5,7 +5,7 @@
 
 class TimeSync {
  public:
-  void begin(const char* ntp_server_1, const char* ntp_server_2);
+  void begin(const std::string& ntp_server_1, const std::string& ntp_server_2);
   void poll(bool wifi_connected);
 
   bool is_synced() const;
@@ -13,7 +13,7 @@ class TimeSync {
   std::string format_utc_iso_ms() const;
 
  private:
-  const char* ntp_server_1_ = "pool.ntp.org";
-  const char* ntp_server_2_ = "time.nist.gov";
+  std::string ntp_server_1_ = "pool.ntp.org";
+  std::string ntp_server_2_ = "time.nist.gov";
   bool configured_ = false;
 };

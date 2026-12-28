@@ -2,17 +2,21 @@
 
 #include <cstddef>
 #include <cstdint>
+#include <string>
 
 #include "pawsense_core/telemetry_buffer.h"
 
 class TelemetryClient {
  public:
-  TelemetryClient(const char* endpoint_url,
-                  const char* api_token,
+  TelemetryClient(const std::string& endpoint_url,
+                  const std::string& api_token,
                   size_t buffer_capacity,
                   uint32_t http_timeout_ms,
                   uint32_t retry_backoff_ms,
                   size_t flush_batch_max);
+
+  // Updates destination URL and optional shared token, clearing retry backoff.
+  void reconfigure(const std::string& endpoint_url, const std::string& api_token);
 
   // Assigns monotonically increasing sequence number and pushes record into ring buffer.
   // Returns true if queued without eviction, false if oldest entry was dropped.
@@ -29,8 +33,8 @@ class TelemetryClient {
   uint32_t sent_count() const { return sent_count_; }
 
  private:
-  const char* endpoint_url_;
-  const char* api_token_;
+  std::string endpoint_url_;
+  std::string api_token_;
   pawsense::TelemetryRingBuffer buffer_;
   uint32_t http_timeout_ms_;
   uint32_t retry_backoff_ms_;

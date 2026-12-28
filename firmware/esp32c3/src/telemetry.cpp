@@ -4,10 +4,8 @@
 #include <HTTPClient.h>
 #include <WiFiClient.h>
 
-#include <cstring>
-
-TelemetryClient::TelemetryClient(const char* endpoint_url,
-                                 const char* api_token,
+TelemetryClient::TelemetryClient(const std::string& endpoint_url,
+                                 const std::string& api_token,
                                  size_t buffer_capacity,
                                  uint32_t http_timeout_ms,
                                  uint32_t retry_backoff_ms,
@@ -18,6 +16,13 @@ TelemetryClient::TelemetryClient(const char* endpoint_url,
       http_timeout_ms_(http_timeout_ms),
       retry_backoff_ms_(retry_backoff_ms),
       flush_batch_max_(flush_batch_max) {}
+
+void TelemetryClient::reconfigure(const std::string& endpoint_url, const std::string& api_token) {
+  endpoint_url_ = endpoint_url;
+  api_token_ = api_token;
+  backoff_active_ = false;
+  next_retry_ms_ = 0;
+}
 
 bool TelemetryClient::enqueue(pawsense::TelemetryRecord& rec) {
   rec.seq = next_seq_++;
@@ -33,7 +38,7 @@ bool TelemetryClient::enqueue(pawsense::TelemetryRecord& rec) {
 }
 
 void TelemetryClient::flush(bool wifi_connected, uint32_t now_ms) {
-  if (!wifi_connected || buffer_.empty()) {
+  if (!wifi_connected || endpoint_url_.empty() || buffer_.empty()) {
     return;
   }
   if (backoff_active_ && static_cast<uint32_t>(now_ms - next_retry_ms_) < retry_backoff_ms_) {
@@ -57,7 +62,7 @@ void TelemetryClient::flush(bool wifi_connected, uint32_t now_ms) {
     http.setConnectTimeout(static_cast<int32_t>(http_timeout_ms_));
     http.setTimeout(static_cast<uint16_t>(http_timeout_ms_));
 
-    if (!http.begin(client, endpoint_url_)) {
+    if (!http.begin(client, endpoint_url_.c_str())) {
       send_failures_++;
       backoff_active_ = true;
       next_retry_ms_ = millis();
@@ -66,8 +71,8 @@ void TelemetryClient::flush(bool wifi_connected, uint32_t now_ms) {
     }
 
     http.addHeader("Content-Type", "application/json");
-    if (api_token_ != nullptr && std::strlen(api_token_) > 0) {
-      http.addHeader("X-PawSense-Token", api_token_);
+    if (!api_token_.empty()) {
+      http.addHeader("X-PawSense-Token", api_token_.c_str());
     }
 
     const int status = http.POST(

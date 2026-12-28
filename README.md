@@ -8,12 +8,13 @@
   - 完成云端开发环境探测与 Google Drive 全部 4 个硬件模块资料核查
   - 提供无外部依赖的只读探测脚本 [`scripts/probe_cam.py`](scripts/probe_cam.py) 与报告 [`hardware_probe.md`](hardware_probe.md)
   - 待人工补测：在松果 CAM 上运行探测脚本并完成临时支架多机位视角测试
-- **Phase 1：ESP32-C3 采集固件** — **主机测试与云端交叉编译均已通过，待实物烧录联调**
+- **Phase 1：ESP32-C3 采集固件（`v0.1.1-phase1`）** — **主机测试与云端交叉编译均已通过，待实物烧录联调**
   - 采用 **VS Code + PlatformIO**（`framework = arduino`，实际验证版本 `espressif32@9.0.0` / `framework-arduinoespressif32@4.40000.0 (4.0.0)`）
-  - 核心解析与缓冲逻辑抽离为零 Arduino 依赖的纯 C++17 库 [`firmware/esp32c3/lib/pawsense_core/`](firmware/esp32c3/lib/pawsense_core/)，已修复 `HLK-LD2410S` 官方参考代码遇到负载字节 `0x6E`/`0xF4` 误重置的缺陷
+  - 支持 **NVS 持久化存储 + USB 串口命令行配网**（`set ssid/pass/url/token` + `save`），无需 `secrets.h` 即可编译并生成通用完整固件包
+  - 核心解析、配网 CLI 与缓冲逻辑抽离为零 Arduino 依赖的纯 C++17 库 [`firmware/esp32c3/lib/pawsense_core/`](firmware/esp32c3/lib/pawsense_core/)，已修复 `HLK-LD2410S` 官方参考代码遇到负载字节 `0x6E`/`0xF4` 误重置的缺陷
   - 全部 4 个 ESP32-C3 构建环境（`test_ir`、`test_mmwave`、`test_odor`、`esp32c3_supermini`）已在云端零警告通过交叉编译
   - 提供 Phase 1 最小模拟接收服务 [`scripts/mock_telemetry_server.py`](scripts/mock_telemetry_server.py)
-  - **待人工实测**：USB 实机烧录、三传感器单测、万用表电平核验、`TW210-D150` 预热及猫咪场景测试
+  - **待人工实测**：USB 实机烧录、串口配网与 NVS 掉电持久化验证、三传感器单测、万用表电平核验、`TW210-D150` 预热及猫咪场景测试
 
 ## 当前仓库结构
 

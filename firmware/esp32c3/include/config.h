@@ -6,7 +6,7 @@
 // ---------------------------------------------------------------------------
 // Identity & versioning
 // ---------------------------------------------------------------------------
-#define PAWSENSE_FIRMWARE_VERSION "0.1.0-phase1"
+#define PAWSENSE_FIRMWARE_VERSION "0.1.1-phase1"
 #define PAWSENSE_DEVICE_ID "esp32c3_01"
 
 // ---------------------------------------------------------------------------
@@ -58,12 +58,28 @@ constexpr size_t TELEMETRY_FLUSH_BATCH_MAX = 4;
 #endif
 
 // ---------------------------------------------------------------------------
-// Secrets (required ONLY for PAWSENSE_MODE_FULL)
+// Optional compile-time defaults (overridden by NVS values saved via Serial CLI)
+// Copy include/secrets.example.h to include/secrets.h only if you want baked-in defaults.
 // ---------------------------------------------------------------------------
-#if defined(PAWSENSE_MODE_FULL)
 #if __has_include("secrets.h")
 #include "secrets.h"
-#else
-#error "Copy include/secrets.example.h to include/secrets.h and fill in your local Wi-Fi/CAM settings."
 #endif
+
+#ifndef PAWSENSE_WIFI_SSID
+#define PAWSENSE_WIFI_SSID ""
+#endif
+#ifndef PAWSENSE_WIFI_PASSWORD
+#define PAWSENSE_WIFI_PASSWORD ""
+#endif
+#ifndef PAWSENSE_CAM_TELEMETRY_URL
+#define PAWSENSE_CAM_TELEMETRY_URL "http://192.168.1.100:8088/api/v1/telemetry"
+#endif
+#ifndef PAWSENSE_API_TOKEN
+#define PAWSENSE_API_TOKEN ""
+#endif
+#ifndef PAWSENSE_NTP_SERVER_1
+#define PAWSENSE_NTP_SERVER_1 "ntp.aliyun.com"
+#endif
+#ifndef PAWSENSE_NTP_SERVER_2
+#define PAWSENSE_NTP_SERVER_2 "pool.ntp.org"
 #endif
