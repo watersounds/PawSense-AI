@@ -41,6 +41,7 @@ venv/
 firmware/esp32c3/.pio/
 firmware/esp32c3/include/secrets.h
 build/
+dist/
 sdkconfig
 sdkconfig.old
 *.out

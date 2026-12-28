@@ -103,3 +103,16 @@ save
 - **找不到端口 / 下载失败**：按住 `BOOT` → 按下并松开 `RESET` → 松开 `BOOT` 手动进入下载模式后再点 Upload；上传完成后按一次 `RESET` 运行。
 - **串口无输出**：确认使用本工程 `platformio.ini`（已强制 `-DARDUINO_USB_CDC_ON_BOOT=1`）。
 - **Wi-Fi 断流/连不上**：`include/config.h` 已默认设为 `WIFI_POWER_11dBm`；如信号较弱可在 `config.h` 中调整 `PAWSENSE_WIFI_TX_POWER`。
+
+---
+
+## 7. GitHub Actions 自动构建与发版
+
+仓库已配置 [`.github/workflows/firmware-release.yml`](../../.github/workflows/firmware-release.yml)（调用 [`scripts/package_firmware.py`](../../scripts/package_firmware.py)）：
+
+- **自动发布 Release**：推送任意 `v*` 标签即可自动跑 `pytest`（含 `g++ -Wall -Wextra -Werror` 单测）、编译全部 4 个 ESP32-C3 环境、合并 `0x0` 镜像并发布 GitHub Release（带 `-` 的标签如 `v0.1.2-phase1` 自动标记为 Pre-release）：
+  ```bash
+  git tag v0.1.2-phase1
+  git push origin v0.1.2-phase1
+  ```
+- **手动试跑（不发版）**：在 GitHub 仓库 **Actions → ESP32-C3 Firmware Build & Release → Run workflow** 手动触发，产物会上传至 Workflow Artifacts（保留 14 天）。
