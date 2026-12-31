@@ -7,15 +7,24 @@
   "all_watertight_and_valid_volume": true,
   "left_wall_solid_ok": true,
   "left_wall_breaches": 0,
+  "bulkhead_solid_ok": true,
+  "bulkhead_breaches": 0,
+  "jh_dropin_ok": true,
+  "jh_dropin_hits": 0,
+  "tw210_dropin_ok": true,
+  "tw210_issues": 0,
+  "body_lid_no_interference": true,
+  "body_lid_overlap_mm3": 0.0,
   "radome_thickness_mm": 1.0,
+  "baffle_thickness_mm": 1.2,
   "parts": [
     {
       "file": "pawsense_w1h_body.stl",
       "watertight": true,
       "is_volume": true,
       "components": 1,
-      "triangles": 8562,
-      "volume_cm3": 17.845,
+      "triangles": 6434,
+      "volume_cm3": 19.759,
       "bbox_min": [
         -0.0,
         0.0,
@@ -31,15 +40,15 @@
         55.0,
         30.2
       ],
-      "size_bytes": 428184
+      "size_bytes": 321784
     },
     {
       "file": "pawsense_w1h_top_lid.stl",
       "watertight": true,
       "is_volume": true,
       "components": 1,
-      "triangles": 4486,
-      "volume_cm3": 3.155,
+      "triangles": 4390,
+      "volume_cm3": 3.097,
       "bbox_min": [
         0.0,
         0.0,
@@ -55,7 +64,7 @@
         55.0,
         3.2
       ],
-      "size_bytes": 224384
+      "size_bytes": 219584
     },
     {
       "file": "pawsense_w1h_radome_1mm.stl",
@@ -80,13 +89,38 @@
         1.0
       ],
       "size_bytes": 1484
+    },
+    {
+      "file": "pawsense_w1h_baffle.stl",
+      "watertight": true,
+      "is_volume": true,
+      "components": 1,
+      "triangles": 44,
+      "volume_cm3": 0.508,
+      "bbox_min": [
+        -0.0,
+        0.0,
+        -0.0
+      ],
+      "bbox_max": [
+        25.8,
+        20.2,
+        1.2
+      ],
+      "dims_mm": [
+        25.8,
+        20.2,
+        1.2
+      ],
+      "size_bytes": 2284
     }
   ],
   "fasteners": {
     "top_lid": "3x M2.5x8 countersunk self-tapping (2.1mm pilot)",
-    "tw210_clamp": "1x M2.5x6 self-tapping (2.1mm pilot)",
+    "tw210_corner_hole": "1x M2.5x6 self-tapping at (5.60, 5.05) factory \u00d83.0 hole (2.1mm pilot)",
     "main_pcb": "2x M2x6 self-tapping (1.7mm pilot)",
-    "jh2009_flange": "2x M2x6 self-tapping (1.7mm pilot)",
-    "radome": "snap/slide slot outside +/-60 deg cone (zero metal screws)"
+    "jh2009": "open-top T-slot + lid closure/hold-down tab (zero screws)",
+    "radome": "snap/slide slot outside +/-60 deg cone (zero metal screws)",
+    "baffle": "removable drop-in plate resting on 0.9mm side ledges"
   }
 }

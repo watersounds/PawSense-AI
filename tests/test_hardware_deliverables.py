@@ -87,11 +87,13 @@ def test_enclosure_deliverables_and_stl_integrity() -> None:
         "pawsense_w1h_body.stl",
         "pawsense_w1h_top_lid.stl",
         "pawsense_w1h_radome_1mm.stl",
+        "pawsense_w1h_baffle.stl",
     )
     step_names = (
         "pawsense_w1h_body.step",
         "pawsense_w1h_top_lid.step",
         "pawsense_w1h_radome_1mm.step",
+        "pawsense_w1h_baffle.step",
         "pawsense_w1h_assembly.step",
     )
     for name in (*stl_names, *step_names, "generate_w1h_enclosure.py", "enclosure_report.json"):
@@ -111,8 +113,18 @@ def test_enclosure_deliverables_and_stl_integrity() -> None:
     assert report["all_watertight_and_valid_volume"] is True
     assert report["left_wall_solid_ok"] is True
     assert report["left_wall_breaches"] == 0
+    assert report["bulkhead_solid_ok"] is True
+    assert report["bulkhead_breaches"] == 0
+    assert report["jh_dropin_ok"] is True
+    assert report["jh_dropin_hits"] == 0
+    assert report["tw210_dropin_ok"] is True
+    assert report["tw210_issues"] == 0
+    assert report["body_lid_no_interference"] is True
+    assert float(report["body_lid_overlap_mm3"]) < 0.05
     assert abs(float(report["radome_thickness_mm"]) - 1.0) <= 0.01
+    assert abs(float(report["baffle_thickness_mm"]) - 1.2) <= 0.01
     assert report["envelope_mm"] == [30.2, 55.0, 51.3]
+    assert len(report["parts"]) == 4
     for part in report["parts"]:
         assert part["watertight"] is True
         assert part["is_volume"] is True
