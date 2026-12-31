@@ -1,0 +1,10 @@
+Comment,Designator,Footprint,LCSC Part #,Assembly
+BSS138,"Q1,Q2",SOT-23,C78284,SMD Bottom (2-ch bidirectional 5V<->3.3V level shifter)
+10k,"R1,R2,R3,R4",R_0805,C17414,SMD Bottom (level shifter pull-ups)
+1k,R5,R_0805,C17513,SMD Bottom (JH-2009 IR input series resistor)
+100nF,"C1,C2",C_0805,C49678,SMD Bottom (3V3/5V decoupling)
+10uF,"C3,C4",C_0805,C15850,SMD Bottom (3V3/5V bulk decoupling)
+ESP32-C3_SuperMini,U1,ESP32C3_SuperMini_Dual,,"THT/Castellated Top (user-supplied, dual footprint)"
+TW210-D150_4P,J1,PinHeader_1x04_P2.54mm,,THT Direct solder (XH2.54-4P pigtail cut & soldered)
+HLK-LD2410S_5P,J2,PinHeader_1x05_P2.54mm,,THT Direct solder (B2 flexible PTFE/PVC wires)
+JH-2009_3P,J3,PinHeader_1x03_P2.54mm,,THT Direct solder (trimmed factory 3-wire lead)

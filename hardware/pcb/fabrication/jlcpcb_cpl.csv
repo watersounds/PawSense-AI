@@ -1,0 +1,12 @@
+Designator,Val,Package,Mid X,Mid Y,Rotation,Layer
+C1,100nF,C_0805_2012Metric,9.4000mm,-15.0000mm,0.0,Bottom
+C2,100nF,C_0805_2012Metric,9.4000mm,-4.0000mm,0.0,Bottom
+C3,10uF,C_0805_2012Metric,9.4000mm,-17.2000mm,0.0,Bottom
+C4,10uF,C_0805_2012Metric,15.0000mm,-4.0000mm,0.0,Bottom
+Q1,BSS138,SOT-23,9.8000mm,-7.6000mm,0.0,Bottom
+Q2,BSS138,SOT-23,9.8000mm,-11.8000mm,0.0,Bottom
+R1,10k,R_0805_2012Metric,14.8000mm,-8.6000mm,0.0,Bottom
+R2,10k,R_0805_2012Metric,14.8000mm,-6.4000mm,0.0,Bottom
+R3,10k,R_0805_2012Metric,14.8000mm,-12.8000mm,0.0,Bottom
+R4,10k,R_0805_2012Metric,14.8000mm,-10.6000mm,0.0,Bottom
+R5,1k,R_0805_2012Metric,15.2000mm,-15.6000mm,180.0,Bottom

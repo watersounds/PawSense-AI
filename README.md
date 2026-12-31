@@ -62,3 +62,7 @@ python3 scripts/probe_cam.py --format markdown --output cam_probe_local.md
 
 ### 3. ESP32-C3 固件烧录与单测
 详见 [`firmware/esp32c3/README.md`](firmware/esp32c3/README.md)。
+
+### 4. 硬件设计（`W1-H` PCB 与纯 ABS 3D 外壳）
+已完成单板 `25.0 × 25.0 mm` 双层载板（KiCad 7 工程、JLCPCB 制造包与集成双路 `BSS138` 电平转换电路）及 `55.0 × 30.2 × 51.3 mm` 参数化纯 ABS 3D 打印外壳（含 `1.00 mm` 平面雷达透波窗与装配 STEP），详见 [`hardware/README.md`](hardware/README.md)。
+

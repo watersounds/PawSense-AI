@@ -1,0 +1,92 @@
+{
+  "envelope_mm": [
+    30.2,
+    55.0,
+    51.3
+  ],
+  "all_watertight_and_valid_volume": true,
+  "left_wall_solid_ok": true,
+  "left_wall_breaches": 0,
+  "radome_thickness_mm": 1.0,
+  "parts": [
+    {
+      "file": "pawsense_w1h_body.stl",
+      "watertight": true,
+      "is_volume": true,
+      "components": 1,
+      "triangles": 8562,
+      "volume_cm3": 17.845,
+      "bbox_min": [
+        -0.0,
+        0.0,
+        0.0
+      ],
+      "bbox_max": [
+        49.5,
+        55.0,
+        30.2
+      ],
+      "dims_mm": [
+        49.5,
+        55.0,
+        30.2
+      ],
+      "size_bytes": 428184
+    },
+    {
+      "file": "pawsense_w1h_top_lid.stl",
+      "watertight": true,
+      "is_volume": true,
+      "components": 1,
+      "triangles": 4486,
+      "volume_cm3": 3.155,
+      "bbox_min": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "bbox_max": [
+        30.2,
+        55.0,
+        3.2
+      ],
+      "dims_mm": [
+        30.2,
+        55.0,
+        3.2
+      ],
+      "size_bytes": 224384
+    },
+    {
+      "file": "pawsense_w1h_radome_1mm.stl",
+      "watertight": true,
+      "is_volume": true,
+      "components": 1,
+      "triangles": 28,
+      "volume_cm3": 0.538,
+      "bbox_min": [
+        -11.6,
+        -11.6,
+        0.0
+      ],
+      "bbox_max": [
+        11.6,
+        11.6,
+        1.0
+      ],
+      "dims_mm": [
+        23.2,
+        23.2,
+        1.0
+      ],
+      "size_bytes": 1484
+    }
+  ],
+  "fasteners": {
+    "top_lid": "3x M2.5x8 countersunk self-tapping (2.1mm pilot)",
+    "tw210_clamp": "1x M2.5x6 self-tapping (2.1mm pilot)",
+    "main_pcb": "2x M2x6 self-tapping (1.7mm pilot)",
+    "jh2009_flange": "2x M2x6 self-tapping (1.7mm pilot)",
+    "radome": "snap/slide slot outside +/-60 deg cone (zero metal screws)"
+  }
+}

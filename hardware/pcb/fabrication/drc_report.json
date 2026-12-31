@@ -1,0 +1,11 @@
+{
+  "source": "pawsense_w1h.kicad_pcb",
+  "checker": "pcbnew_7.0.11_geometric_drc_and_netlist_verifier",
+  "note": "KiCad 7.0.11 kicad-cli lacks built-in 'pcb drc'; full clearance, keepout, edge, zone-fill, netlist parity, and connectivity checks executed via KiCad pcbnew.",
+  "zone_fill_ok": true,
+  "pad_count": 58,
+  "track_count": 94,
+  "via_count": 21,
+  "violations": [],
+  "unconnected_items": []
+}

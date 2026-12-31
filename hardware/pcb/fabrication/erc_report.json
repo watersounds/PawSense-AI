@@ -1,0 +1,6 @@
+{
+  "source": "pawsense_w1h.kicad_sch",
+  "checker": "kicad-cli_7.0.11_netlist_parity_check",
+  "note": "KiCad 7.0.11 kicad-cli lacks built-in 'sch erc'; verified clean netlist export and 100% schematic-to-PCB pin/net parity with PWR_FLAG on GND and power_out on U1 +5V/+3V3.",
+  "violations": []
+}
