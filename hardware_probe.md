@@ -12,7 +12,7 @@
 |---|---|---|
 | 当前执行主机探测（云端 DevBox） | **已实测** | 当前环境为远程云端 Linux 开发机 `devbox`（`x86_64`, Ubuntu 24.04.5 LTS），**并非松果 CAM 实体设备**，未挂载任何摄像头、麦克风或 ESP32-C3 USB 设备。 |
 | Google Drive 硬件资料核查 | **文档已核实，待上电实测** | 已逐项核查 `PawSense AI/docs/` 下 5 个设备目录（ESP32-C3 黑 SuperMini、HLK-LD2410S、JH-2009-G-100-N、TW210-D150、电平转换模块）的原理图、引脚图、用户手册、串口协议、参考源码及说明文档。厂商资料参数不得直接视为现场验收结论。 |
-| 松果 CAM 实机音视频能力与视角 | **未知 / 阻塞（需人工实测）** | 需在松果 CAM 上运行 [`scripts/probe_cam.py`](scripts/probe_cam.py) 并完成临时支架多机位视角测试。 |
+| 松果 CAM 实机系统与音视频能力 | **部分已实测（见 [`cam_probe_pineacam.md`](cam_probe_pineacam.md)）** | 已完成 SSH 实机探测（系统/内存/CMM/存储/Python 依赖/Sensor `ov_os04d10`/音视频录制/并发/网络/NTP/NPU 模型）；镜头 FOV、最近对焦、支架多机位视角与夜间画质仍待人工现场实测。 |
 | 传感器实机接线、电平与猫咪场景响应 | **未知 / 阻塞（需人工实测）** | 涉及万用表电平确认、TW210-D150 预热、HLK-LD2410S 穿塑与静止蹲坐检出、JH-2009 深色猫毛与响应延迟测试。 |
 | MiniCPM API 与 Home Assistant 配置 | **未知 / 待确认** | 需确认账号可用模型、音视频直传限制、HA Webhook/REST 及米家空气净化器 5 Pro 实体 ID 与参数。 |
 
@@ -250,9 +250,9 @@
 
 ## 4. 未知项清单（对应实施说明第 15 节）
 
-- [ ] 松果 CAM 实际型号、系统镜像、CPU/内存/磁盘、Python 版本及是否已部署 FFmpeg / GStreamer / V4L2 / ALSA 工具链。
-- [ ] 摄像头实际型号、`/dev/video*` 节点、焦距、水平/垂直 FOV、传感器尺寸、最近对焦距离、可用像素格式/分辨率/帧率、低照度表现及硬件编码能力。
-- [ ] 麦克风可用性、ALSA 设备节点、采样率/声道数及猫砂盆周边环境底噪。
+- [x] 松果 CAM 实际型号、系统镜像、CPU/内存/磁盘、Python 版本及是否已部署 FFmpeg / GStreamer / V4L2 / ALSA 工具链：2027-01-02 已实测（`AX630C_MAIXCAM2_SOM_1G`，`maixcam2-2026-11-20-maixpy-v4.12.6`，Linux `447 MiB`/余 `319–327 MiB` + CMM `512 MiB`，eMMC `58.2 GiB`/余 `50 GiB`，Python `3.13.2` 预装 `fastapi`/`uvicorn`/`av`/`cv2`/`maix 4.12.6`，已装 `ffmpeg n6.1.1` 与 `arecord`，无 `ffprobe`/`v4l2-ctl`/`gst-launch-1.0`）。详见 [`cam_probe_pineacam.md`](cam_probe_pineacam.md)。
+- [ ] 摄像头光学与现场参数（**已实测**：Sensor 为 `ov_os04d10` `2560×1440`，无 `/dev/video*`，走 `maix.camera` + `maix.video.Encoder` 硬件 H.264 实测 `720p@30`/`1080p@30`；**待现场测**：焦距、水平/垂直 FOV、最近对焦距离、低照度实拍表现）。
+- [ ] 麦克风猫砂盆周边环境底噪（**已实测**：ALSA `card 0: Axera Audio` / `pcmC0D0c`，`maix.audio.Recorder` `16k/48k` 1ch/2ch 可用且非静音，桌面环境 RMS 约 `-40 dBFS` / 底噪 P10 约 `-45.7 dBFS`；**待现场测**：猫砂盆实际安装位底噪）。
 - [ ] 摄像头临时支架多位置/多角度视角测试记录（**严禁提前定死安装在入口正上方**）。
 - [x] `JH-2009` 实物型号与触发极性：2026-12-28 在 `3.3V` 供电、`M01` 模式下实机确认是 Active-HIGH（空旷 `raw=0` / 靠近 `raw=1`，`active_level: 1`），扫描周期实测 `≈421.5 ms`。
 - [ ] `JH-2009` 万用表精确复测 `3.3V` 供电下空闲/触发电压，并排查遥控器 `时间-` 调快扫描速度不生效原因。
@@ -260,7 +260,7 @@
 - [ ] `HLK-LD2410S` 实机固件版本（`0x0000` 回读）、`status` 字段 `0x02/0x03` 精确语义、门限写入编码格式（dB 整数 vs 线性 `10^(N/10)`）。
 - [ ] `HLK-LD2410S` 穿透猫砂盆塑料壳能力、近距离（`0.2–0.7m`）误检/反射情况、猫咪静止蹲坐检出率及 `1 Hz` vs `4–8 Hz` 延迟/功耗实测对比。
 - [ ] `TW210-D150` 充足预热后的基线稳定性，以及实际猫咪大小便前后的相对等级变化曲线与恢复时间。
-- [ ] ESP32-C3 与松果 CAM 的局域网 IP/端口规划、Wi-Fi 信号稳定性、NTP 时间同步偏差。
+- [ ] ESP32-C3 与松果 CAM 的局域网联调稳定性与端到端 NTP 偏差（**已实测松果 CAM 侧**：`wlan0` 与 USB 网卡同时在线，port `8088` 空闲无防火墙，`systemd-timesyncd` 同步 active，与本机 PC 时钟差约 `+2.70 s`；**待联调**：ESP32-C3 Wi-Fi 稳定性与端到端偏差）。
 - [ ] MiniCPM API 服务商、账号实际可用模型名、鉴权方式、音视频输入格式/大小/时长限制与额度。
 - [ ] Home Assistant Webhook 或 REST API 配置方式及鉴权方案。
 - [ ] Home Assistant 中米家空气净化器 5 Pro 的实际实体 ID、服务域、参数与手动开启状态保护逻辑。
