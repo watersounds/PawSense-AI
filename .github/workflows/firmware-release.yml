@@ -33,8 +33,8 @@ jobs:
           restore-keys: |
             pio-${{ runner.os }}-
 
-      - name: Install pytest and PlatformIO
-        run: python3 -m pip install --upgrade pip pytest platformio
+      - name: Install Python test dependencies and PlatformIO
+        run: python3 -m pip install --upgrade pip && python3 -m pip install -r requirements-dev.txt platformio
 
       - name: Run host unit tests
         run: pytest -v

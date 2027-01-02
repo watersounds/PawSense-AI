@@ -1,0 +1,92 @@
+# PawSense AI - 松果 CAM 服务配置模板（Phase 2 服务骨架，已按 MaixCAM2 实测更新）
+# 使用方式：复制为 config/config.yaml 后按现场环境调整（若板端未装 PyYAML，也可改用 config/config.json）。
+# 密钥（PAWSENSE_API_TOKEN / MINICPM_API_KEY / HA_API_TOKEN 等）请放 .env，勿写入本文件。
+
+app:
+  host: "0.0.0.0"
+  port: 8088
+  timezone: "Asia/Shanghai"
+  camera_id: "pinecone_cam"
+  log_level: "INFO"
+
+auth:
+  # 建议局域网部署时设为 true，并在 .env 中配置 PAWSENSE_API_TOKEN（ESP32 通过 X-PawSense-Token 发送）。
+  # 当 PAWSENSE_API_TOKEN 非空时，即使此处为 false 也会强制校验令牌；
+  # 当此处为 true 且未配置 PAWSENSE_API_TOKEN 时，受保护接口将 fail-closed 返回 503。
+  require_token: false
+
+resources:
+  # 针对 MaixCAM2（Linux 仅 447 MiB 可用 RAM，Swap = 0 B）设置的低内存告警阈值
+  min_free_mem_mb: 80
+
+storage:
+  # MaixCAM2 推荐改为 / 分区（mmcblk1p2 ext4，约 49.7 GiB 可用）下的独立目录，例如 /var/lib/pawsense
+  # 严禁指向 /tmp（224 MiB tmpfs 内存盘）或 /maixapp/modelbest/（OTA 托管目录，配置校验将直接拒绝）
+  data_dir: "data"
+  events_dir: "data/events"
+  telemetry_dir: "data/telemetry"
+  sqlite_path: "data/pawsense.db"
+  logs_dir: "logs"
+  min_free_disk_mb: 512
+  max_telemetry_body_bytes: 65536
+  dedup_cache_size: 4096
+
+capture:
+  # 已按 cam_probe_pineacam.md 实测预填 MaixCAM2（AX630C / ov_os04d10）基线参数。
+  # Phase 2 骨架仍保持 enabled: false，真实采集管线将在 Phase 3 实现并接入。
+  enabled: false
+  backend: "maixpy_ax630c"
+  video_device: null          # MaixCAM2 无 /dev/video*，走 maix.camera 专有接口
+  audio_device: null          # 默认使用 maix.audio.Recorder（备选 ALSA plughw:0,0）
+  width: 1280
+  height: 720
+  fps: 30
+  video_gop: 30               # 1 秒一个 IDR 关键帧，便于 RAM 环形预录对齐
+  video_bitrate: 2000000      # 2 Mbps（实测 720p@30 约 2.15 Mbps，10s 缓冲约 2.7 MiB）
+  audio_backend: "maix_audio" # maix_audio | alsa_arecord | disabled
+  audio_sample_rate: 16000    # 实测 16kHz/1ch RMS -40.1 dBFS，清晰且体积减半
+  audio_channels: 1
+  audio_volume: 80
+  ffmpeg_bin: "/usr/local/bin/ffmpeg" # MaixCAM2 实测路径（仅用于 -c:v copy + aac 后处理封装）
+  ring_buffer_seconds: 12     # 预留 2s 用于回溯对齐最近的 IDR 关键帧（约 3.7 MiB RAM）
+  keep_separate_wav: false    # MP4 已通过 ffmpeg 合入 AAC 音轨；仅当 Phase 4 模型需要独立 WAV 时开启
+
+event:
+  pre_record_seconds: 8
+  post_record_seconds: 8
+  odor_post_sample_seconds: 45
+  merge_gap_seconds: 30
+  entry_confirm_seconds: 2
+
+sensors:
+  telemetry_interval_ms: 500
+  device_offline_timeout_seconds: 15
+  ir:
+    enabled: true
+    # JH-2009 3.3V 供电、M01 模式已于 2026-12-28 实机确认 Active-HIGH（空旷=0, 靠近=1）
+    active_level: 1
+  mmwave:
+    enabled: true
+    # 占位字段：实际连接在 ESP32-C3 上，CAM 侧默认不直连串口
+    serial_port: null
+    baudrate: 115200
+  odor:
+    enabled: true
+    # 占位字段：TW210-D150 输出为 1-500 相对等级，严禁标注或换算为 ppm
+    serial_port: null
+    baudrate: 9600
+    unit: "relative_level_1_500"
+
+analyzer:
+  provider: "minicpm"
+  model: ""
+  timeout_seconds: 120
+  confidence_threshold: 0.75
+  max_purifier_duration_seconds: 1800
+
+home_assistant:
+  enabled: false
+  webhook_url: ""
+  purifier:
+    urination_duration_seconds: 300
+    defecation_duration_seconds: 600

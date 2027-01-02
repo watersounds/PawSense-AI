@@ -4,6 +4,8 @@
 !.env.example
 config/config.yaml
 config/*.local.yaml
+config/config.json
+config/*.local.json
 *secrets*
 !secrets.example.h
 !firmware/esp32c3/include/secrets.example.h
